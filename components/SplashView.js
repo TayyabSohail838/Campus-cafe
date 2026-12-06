@@ -55,7 +55,13 @@ export default function SplashView() {
 
 const styles = StyleSheet.create({
   container: {
-    ...StyleSheet.absoluteFillObject, // cover the whole screen
+    // cover the whole screen (written out in full: React Native 0.88 removed
+    // StyleSheet.absoluteFillObject, so on a phone it no longer did anything)
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -63,6 +69,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 2,
     height: 2,
+    borderRadius: 1, // makes the shadow round instead of square on iPhone
     backgroundColor: 'rgba(140, 70, 55, 0.35)', // same colour as the glow centre
     // a big blurred shadow around a tiny (invisible) dot makes a soft round glow
     boxShadow: '0px 0px 170px 120px rgba(140, 70, 55, 0.35)',

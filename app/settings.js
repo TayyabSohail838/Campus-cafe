@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import SafeScreen from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -83,7 +83,7 @@ export default function SettingsScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
+    <SafeScreen style={styles.screen} edges={['top']}>
       <StatusBar style="dark" />
       <PageHeader title="Settings" subtitle="Make the app yours" />
 
@@ -136,7 +136,7 @@ export default function SettingsScreen() {
       </ScrollView>
 
       <BottomTabs active="Profile" />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

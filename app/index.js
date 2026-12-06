@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import SafeScreen from '../components/SafeScreen';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -50,7 +50,7 @@ const CATEGORIES = [
 // imageKey names the photo used on the details and cart screens (see constants/images.js).
 const BANNERS = [
   { id: 'b1', label: 'FEATURED', title: 'Caramel Latte', subtitle: 'Slow brewed. Rich flavour.', description: 'Smooth espresso with steamed milk and caramel syrup. Perfectly balanced and rich.', price: 280, imageKey: 'caramel-latte', image: require('../assets/images/caramel.jpg') },
-  { id: 'b2', label: 'MORNING FAVOURITE', title: 'Vanilla Latte', subtitle: 'Smooth vanilla with espresso.', description: 'Espresso with steamed milk and sweet vanilla. Light, creamy and calm.', price: 260, imageKey: 'vanilla-latte', image: require('../assets/images/vanilla.jpg') },
+  { id: 'b2', label: 'MORNING FAVOURITE', title: 'Vanilla Latte', subtitle: 'Smooth vanilla with espresso.', description: 'Espresso with steamed milk and sweet vanilla. Light, creamy and calm.', price: 260, imageKey: 'vanilla-latte', image: require('../assets/images/vanilla-banner.jpg') }, // a copy with extra background on the left, so the cup sits in the middle of the visible photo
   { id: 'b3', label: 'STUDENT PICK', title: 'Chocolate Mocha', subtitle: 'Iced mocha with chocolate swirls.', description: 'Espresso, dark chocolate and cold milk, poured over ice.', price: 300, imageKey: 'mocha', image: require('../assets/images/chocolate-mocha.jpg') },
   { id: 'b5', label: 'CLASSIC', title: 'Cappuccino', subtitle: 'Bold espresso, thick foam.', description: 'Espresso with steamed milk and a thick layer of foam, dusted with cocoa.', price: 250, imageKey: 'cappuccino', image: require('../assets/images/cappuccino.jpg') },
   { id: 'b4', label: 'NEW', title: 'Hazelnut Cold Brew', subtitle: 'Nutty, smooth and chilled.', description: 'Coffee steeped cold for 12 hours with a hint of hazelnut, served over ice.', price: 320, imageKey: 'cold-brew', image: require('../assets/images/hazelnut-cold-brew.jpg') },
@@ -307,7 +307,7 @@ export default function HomeScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
+    <SafeScreen style={styles.screen} edges={['top']}>
       <FlatList
         data={shownItems}
         keyExtractor={(item) => item.id}
@@ -346,9 +346,12 @@ export default function HomeScreen() {
       </View>
 
       <BottomTabs active="Home" />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
+
+const BANNER_HEIGHT = 160; // the sliding banners at the top
+const SPECIAL_HEIGHT = 180; // the "Today's Special" card
 
 const styles = StyleSheet.create({
   screen: {
@@ -412,18 +415,19 @@ const styles = StyleSheet.create({
     boxShadow: '0px 5px 3px rgba(40, 20, 15, 0.35), 0px 10px 12px rgba(40, 20, 15, 0.22)', // dark bottom edge + soft shadow (fits in the 30 px below)
   },
   banner: {
-    height: 160,
+    height: BANNER_HEIGHT,
     borderRadius: 26,
     overflow: 'hidden', // clip the photo to the rounded corners
     justifyContent: 'center',
-    padding: 20,
+    // no padding here: on iPhone, padding made the photo's % sizes smaller than the
+    // banner and left an empty strip under it. The text gets the padding instead.
   },
   bannerImage: {
     position: 'absolute',
     top: 0,
     right: 0,
     width: '58%',
-    height: '115%', // a bit taller than the banner, so moving it up leaves no gap at the bottom
+    height: BANNER_HEIGHT * 1.15, // a bit taller than the banner, so moving it up leaves no gap at the bottom
     // slide the photo a little right (away from the text) and a little up
     transform: [{ translateX: 24 }, { translateY: -12 }],
   },
@@ -437,6 +441,7 @@ const styles = StyleSheet.create({
   },
   bannerText: {
     width: '62%',
+    paddingHorizontal: 20, // space between the text and the banner's left edge
   },
   bannerLabel: {
     fontFamily: FONTS.bodySemi,
@@ -561,18 +566,18 @@ const styles = StyleSheet.create({
     boxShadow: '0px 5px 3px rgba(90, 55, 30, 0.35), 0px 14px 22px rgba(90, 55, 30, 0.25)',
   },
   special: {
-    height: 180,
+    height: SPECIAL_HEIGHT,
     borderRadius: 26,
     overflow: 'hidden',
     justifyContent: 'center',
-    padding: 20,
+    // no padding: same reason as the banner above
   },
   specialImage: {
     position: 'absolute',
     top: 0,
     right: 0,
     width: '60%',
-    height: '100%',
+    height: SPECIAL_HEIGHT, // exact height: the photo always fills the card top to bottom
   },
   specialFade: {
     position: 'absolute',

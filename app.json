@@ -29,6 +29,12 @@
         {
           "backgroundColor": "#4B2E2B"
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "GCUF Chai Corner uses your photos so you can choose a profile picture."
+        }
       ]
     ],
     "scheme": "gcufchaicorner"

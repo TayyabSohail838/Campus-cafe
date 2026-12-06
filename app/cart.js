@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import SafeScreen from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -80,7 +80,7 @@ export default function CartScreen() {
   // Shown when the cart is empty.
   if (cartItems.length === 0) {
     return (
-      <SafeAreaView style={styles.screen} edges={['top']}>
+      <SafeScreen style={styles.screen} edges={['top']}>
         <StatusBar style="dark" />
         {header}
         <View style={styles.emptyBox}>
@@ -97,12 +97,12 @@ export default function CartScreen() {
           </Pressable>
         </View>
         <BottomTabs active="My Cart" />
-      </SafeAreaView>
+      </SafeScreen>
     );
   }
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
+    <SafeScreen style={styles.screen} edges={['top']}>
       <StatusBar style="dark" />
       {header}
 
@@ -228,7 +228,7 @@ export default function CartScreen() {
       </ScrollView>
 
       <BottomTabs active="My Cart" />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 
@@ -283,9 +283,9 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 20,
     paddingTop: 12,
-    paddingBottom: 14,
-    flexGrow: 1, // fill the whole screen, even when the cart is short
-    justifyContent: 'space-between', // share any spare space equally between the boxes
+    paddingBottom: 18,
+    // The boxes sit one under the other with the same 18 px gap (card marginBottom),
+    // so a tall phone like the iPhone 15 Pro Max shows no big empty gaps between them.
   },
   card: {
     backgroundColor: COLORS.card,

@@ -9,7 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import SafeScreen from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import ItemCard from '../components/ItemCard';
@@ -138,7 +138,7 @@ export default function ExploreScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
+    <SafeScreen style={styles.screen} edges={['top']}>
       <StatusBar style="dark" />
       <FlatList
         data={shownItems}
@@ -153,7 +153,7 @@ export default function ExploreScreen() {
         renderItem={({ item }) => <ItemCard item={item} />}
       />
       <BottomTabs active="Explore" />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

@@ -45,18 +45,24 @@ const styles = StyleSheet.create({
   mark: {
     fontFamily: FONTS.heading,
     fontSize: 42,
-    lineHeight: 50,
+    // Playfair needs about 1.35 x its size in height. A smaller lineHeight makes
+    // iPhone push the letters down and cut them off, so give it the full height
+    // and pull the next line back up with a negative margin instead.
+    lineHeight: 57,
+    marginVertical: -3,
     letterSpacing: -2, // pulls G and C closer, like one monogram
     marginRight: 8,
   },
   markMedium: {
     fontSize: 64,
-    lineHeight: 76,
+    lineHeight: 87,
+    marginVertical: -5,
     marginRight: 0,
   },
   markLarge: {
     fontSize: 120,
-    lineHeight: 140,
+    lineHeight: 162,
+    marginVertical: -11,
   },
   name: {
     fontFamily: FONTS.headingSemi,

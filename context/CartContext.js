@@ -32,6 +32,7 @@ export function CartProvider({ children }) {
     name: 'Student',
     email: 'student@university.edu.pk',
     phone: '+92 300 1234567',
+    photo: null, // the profile picture chosen on the Profile screen (null = show initials)
   });
 
   // true once the saved cart and favourites have been read from the phone.

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import SafeScreen from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -66,7 +66,7 @@ export default function PaymentMethodsScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
+    <SafeScreen style={styles.screen} edges={['top']}>
       <StatusBar style="dark" />
       <PageHeader title="Payment Method" subtitle="Choose how you like to pay" />
 
@@ -191,7 +191,7 @@ export default function PaymentMethodsScreen() {
       </ScrollView>
 
       <BottomTabs active="Profile" />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

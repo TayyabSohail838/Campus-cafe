@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import SafeScreen from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import * as ImagePicker from 'expo-image-picker';
 import { skipNextReveal } from '../components/ScreenReveal';
 import Logo from '../components/Logo';
 import BottomTabs from '../components/BottomTabs';
@@ -44,6 +45,21 @@ export default function ProfileScreen() {
     .slice(0, 2)
     .map((word) => word[0].toUpperCase())
     .join('');
+
+  // Tapping the picture opens the phone's photo gallery. The chosen photo is
+  // cropped to a square and becomes the profile picture (instead of the initials).
+  async function handlePickPhoto() {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'], // photos only, no videos
+      allowsEditing: true, // let the student crop it
+      aspect: [1, 1], // a square crop fits the round picture
+      quality: 0.7, // a smaller file is enough for a small picture
+    });
+    if (result.canceled) return; // the student closed the gallery without choosing
+    const photo = result.assets[0].uri; // where the chosen photo is on the phone
+    setProfile({ ...profile, photo: photo });
+    setDraft({ ...draft, photo: photo }); // so saving an edit does not undo the new photo
+  }
 
   function handleEditProfile() {
     if (isEditing) {
@@ -85,7 +101,7 @@ export default function ProfileScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
+    <SafeScreen style={styles.screen} edges={['top']}>
       <StatusBar style="dark" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Logo in the middle, bell on the right */}
@@ -100,14 +116,19 @@ export default function ProfileScreen() {
 
         {/* Picture, name, email and phone */}
         <View style={styles.profileRow}>
-          <View>
+          {/* Tap the picture (or the camera badge) to upload a photo */}
+          <Pressable onPress={handlePickPhoto} style={({ pressed }) => pressed && styles.pressed}>
             <View style={styles.avatar}>
-              <Text style={styles.initials}>{initials}</Text>
+              {profile.photo ? (
+                <Image source={{ uri: profile.photo }} style={styles.avatarPhoto} />
+              ) : (
+                <Text style={styles.initials}>{initials}</Text>
+              )}
             </View>
             <View style={styles.cameraBadge}>
               <Ionicons name="camera" size={13} color={COLORS.cream} />
             </View>
-          </View>
+          </Pressable>
 
           <View style={styles.profileInfo}>
             {/* The name and the Edit Profile button on one row */}
@@ -272,7 +293,7 @@ export default function ProfileScreen() {
       </ScrollView>
 
       <BottomTabs active="Profile" />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 
@@ -323,6 +344,11 @@ const styles = StyleSheet.create({
     borderWidth: 4,
     borderColor: COLORS.card,
     boxShadow: SHADOWS.photo,
+  },
+  avatarPhoto: {
+    width: 104, // the circle (112) minus its 4 px white border on each side
+    height: 104,
+    borderRadius: 52,
   },
   initials: {
     fontFamily: FONTS.heading,

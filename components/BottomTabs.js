@@ -1,28 +1,40 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useWindowInsets } from './SafeScreen';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useNavigation } from 'expo-router';
+import { closeTopScreenThen } from './ScreenReveal';
 import { useCart } from '../context/CartContext';
 import { COLORS, FONTS } from '../constants/theme';
 
 // The tabs at the bottom of the screen. Each one opens its screen. The cart tab shows how many items are in the cart.
-// path is the screen each tab opens (null = no screen yet).
+// path is the screen each tab opens, screen is that screen's file name in app/.
 const TABS = [
-  { name: 'Home', icon: 'home', path: '/' },
-  { name: 'Explore', icon: 'search-outline', path: '/explore' },
-  { name: 'Favourites', icon: 'heart-outline', path: '/favourites' },
-  { name: 'My Cart', icon: 'cart-outline', path: '/cart' },
-  { name: 'Profile', icon: 'person-outline', path: '/profile' },
+  { name: 'Home', icon: 'home', path: '/', screen: 'index' },
+  { name: 'Explore', icon: 'search-outline', path: '/explore', screen: 'explore' },
+  { name: 'Favourites', icon: 'heart-outline', path: '/favourites', screen: 'favourites' },
+  { name: 'My Cart', icon: 'cart-outline', path: '/cart', screen: 'cart' },
+  { name: 'Profile', icon: 'person-outline', path: '/profile', screen: 'profile' },
 ];
 
 export default function BottomTabs({ active = 'Home' }) {
   // insets.bottom is the space taken by the phone's home bar
-  const insets = useSafeAreaInsets();
+  const insets = useWindowInsets();
   const { cartCount } = useCart();
 
+  const navigation = useNavigation();
+
   function handleTabPress(tab) {
-    if (tab.path && tab.name !== active) {
-      router.navigate(tab.path);
+    if (tab.name === active) return; // already on this tab
+
+    // Is the tab's screen already open underneath this one? Then this tap goes back
+    // to it, so shrink this screen back into the spot it opened from first (the same
+    // animation as the back button), and only then go to the tab.
+    const openRoutes = navigation.getState().routes; // the screens in the stack, oldest first
+    const isUnderneath = openRoutes.some((route) => route.name === tab.screen);
+    if (isUnderneath) {
+      closeTopScreenThen(() => router.dismissTo(tab.path)); // dismissTo: close screens down to that one
+    } else {
+      router.navigate(tab.path); // a new screen: it opens from the tapped tab
     }
   }
 

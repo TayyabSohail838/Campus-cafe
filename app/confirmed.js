@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import SafeScreen from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -50,17 +50,17 @@ export default function ConfirmedScreen() {
   // Opened without an order (for example from a saved link).
   if (!lastOrder) {
     return (
-      <SafeAreaView style={[styles.screen, styles.center]}>
+      <SafeScreen style={[styles.screen, styles.center]}>
         <Text style={styles.title}>No order yet</Text>
         <Pressable onPress={handleBackToHome} style={[styles.trackButton, styles.fallbackButton]}>
           <Text style={styles.trackText}>Back To Home</Text>
         </Pressable>
-      </SafeAreaView>
+      </SafeScreen>
     );
   }
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <SafeScreen style={styles.screen}>
       <StatusBar style="dark" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Pressable onPress={handleBackToHome} style={styles.backButton}>
@@ -178,7 +178,7 @@ export default function ConfirmedScreen() {
       </ScrollView>
 
       {showReceipt && <ReceiptPrint order={lastOrder} onClose={handleCloseReceipt} />}
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

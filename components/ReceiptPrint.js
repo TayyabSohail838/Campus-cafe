@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, BackHandler, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useWindowInsets } from './SafeScreen';
 import { COLORS, FONTS } from '../constants/theme';
 
 // A paper receipt that "prints" down from a slot at the top of the screen.
@@ -62,7 +62,7 @@ function Dashes() {
 }
 
 export default function ReceiptPrint({ order, onClose }) {
-  const insets = useSafeAreaInsets();
+  const insets = useWindowInsets();
   const [paperHeight, setPaperHeight] = useState(0);
 
   // drop: how far the paper has come out of the slot (starts hidden above it).
@@ -191,7 +191,13 @@ const INK = '#1E1A18'; // nearly black printer ink
 
 const styles = StyleSheet.create({
   backdrop: {
-    ...StyleSheet.absoluteFillObject, // covers the whole screen
+    // cover the whole screen (written out in full: React Native 0.88 removed
+    // StyleSheet.absoluteFillObject, so on a phone it no longer did anything)
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     zIndex: 10, // sits above everything else on the screen
     backgroundColor: 'rgba(30, 18, 16, 0.75)',
     alignItems: 'center',

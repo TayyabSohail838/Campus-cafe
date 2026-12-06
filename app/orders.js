@@ -1,5 +1,5 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import SafeScreen from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -40,7 +40,7 @@ export default function OrdersScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
+    <SafeScreen style={styles.screen} edges={['top']}>
       <StatusBar style="dark" />
       <PageHeader
         title="Order History"
@@ -126,7 +126,7 @@ export default function OrdersScreen() {
       )}
 
       <BottomTabs active="Profile" />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

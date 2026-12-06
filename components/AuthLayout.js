@@ -1,5 +1,5 @@
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import SafeScreen from './SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import Logo from './Logo';
@@ -14,7 +14,7 @@ export default function AuthLayout({ children }) {
       <StatusBar style="light" />
       <LinearGradient colors={['#4A2521', '#2C1512', '#1B0C0A']} style={StyleSheet.absoluteFill} />
 
-      <SafeAreaView style={styles.flex}>
+      <SafeScreen style={styles.flex}>
         {/* Moves the form up when the keyboard opens on iPhone */}
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -31,7 +31,7 @@ export default function AuthLayout({ children }) {
             <View style={styles.card}>{children}</View>
           </ScrollView>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </SafeScreen>
     </View>
   );
 }

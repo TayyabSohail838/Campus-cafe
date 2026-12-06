@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import SafeScreen, { useWindowInsets } from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -20,7 +20,7 @@ const PAYMENT_METHODS = [
 export default function CheckoutScreen() {
   const { cartItems, cartCount, cartTotal, hasCoupon, placeOrder } = useCart();
   const bill = getBill(cartTotal, hasCoupon);
-  const insets = useSafeAreaInsets(); // keeps the floating button above the phone's home bar
+  const insets = useWindowInsets(); // keeps the floating button above the phone's home bar
 
   // The delivery address, which the student can edit.
   const [isEditing, setIsEditing] = useState(false);
@@ -66,17 +66,17 @@ export default function CheckoutScreen() {
   // Nothing to check out (for example after going back from Order Confirmed).
   if (cartItems.length === 0) {
     return (
-      <SafeAreaView style={[styles.screen, styles.center]}>
+      <SafeScreen style={[styles.screen, styles.center]}>
         <Text style={styles.title}>Nothing to check out</Text>
         <Pressable onPress={handleBrowseMenu} style={[styles.placeButton, styles.emptyButton]}>
           <Text style={styles.placeText}>Back to Menu</Text>
         </Pressable>
-      </SafeAreaView>
+      </SafeScreen>
     );
   }
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
+    <SafeScreen style={styles.screen} edges={['top']}>
       <StatusBar style="dark" />
 
       {/* Header: back, title and the Secure Payment badge */}
@@ -255,7 +255,7 @@ export default function CheckoutScreen() {
         <Text style={styles.placeText}>Place Order</Text>
         <Ionicons name="arrow-forward" size={18} color={COLORS.cream} />
       </Pressable>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 import { Animated, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useWindowInsets } from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
-import { goBackAnimated, skipNextReveal } from '../components/ScreenReveal';
+import { goBackAnimated } from '../components/ScreenReveal';
 import BottomTabs from '../components/BottomTabs';
 import { useCart } from '../context/CartContext';
 import { IMAGES } from '../constants/images';
@@ -70,7 +70,7 @@ export default function DetailsScreen() {
     addons = ADDONS[params.name];
   }
 
-  const insets = useSafeAreaInsets();
+  const insets = useWindowInsets();
   const { addToCart, toggleFavourite, isFavourite } = useCart();
 
   // What the student picks on this screen.
@@ -154,8 +154,10 @@ export default function DetailsScreen() {
       addons: chosenAddons,
       imageKey: params.imageKey,
     });
-    skipNextReveal(); // replace: open without the circle, so the old page underneath never flashes
-    router.replace('/cart');
+    // push (not replace): the cart opens on top of this page, so the circle can grow
+    // from the Add to Cart button with this page still visible around it.
+    // The cart's back button comes back here.
+    router.push('/cart');
   }
 
   // Height of the top photo area (plus the space for the phone's status bar).

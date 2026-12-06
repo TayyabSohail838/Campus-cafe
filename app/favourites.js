@@ -1,5 +1,5 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import SafeScreen from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -37,7 +37,7 @@ export default function FavouritesScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
+    <SafeScreen style={styles.screen} edges={['top']}>
       <StatusBar style="dark" />
       <View style={styles.header}>
         <Text style={styles.title}>Favourites</Text>
@@ -118,7 +118,7 @@ export default function FavouritesScreen() {
       )}
 
       <BottomTabs active="Favourites" />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 

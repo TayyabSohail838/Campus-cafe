@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import SafeScreen from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import PageHeader from '../components/PageHeader';
@@ -58,7 +58,7 @@ export default function HelpScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
+    <SafeScreen style={styles.screen} edges={['top']}>
       <StatusBar style="dark" />
       <PageHeader title="Help & Support" subtitle="We are here for you" />
 
@@ -113,7 +113,7 @@ export default function HelpScreen() {
       </ScrollView>
 
       <BottomTabs active="Profile" />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
 
