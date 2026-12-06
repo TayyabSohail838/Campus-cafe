@@ -1,17 +1,31 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { COLORS, FONTS } from '../constants/theme';
 
-// The cafe logo: big serif "GC" letters next to the cafe name.
-// size "small" is for the header, size "large" is for the splash screen.
+// The cafe logo: big serif "GC" letters with the cafe name.
+// size "small"  - header of the menu (side by side)
+// size "medium" - Login and Sign Up screens (stacked)
+// size "large"  - splash screen (stacked)
 export default function Logo({ size = 'small', color = COLORS.brown }) {
+  const isStacked = size !== 'small';
   const isLarge = size === 'large';
 
   return (
-    <View style={isLarge ? styles.column : styles.row}>
-      <Text style={[styles.mark, isLarge && styles.markLarge, { color }]}>GC</Text>
-      <View style={isLarge && styles.centerText}>
-        <Text style={[styles.name, isLarge && styles.nameLarge, { color }]}>GCUF CHAI</Text>
-        <Text style={[styles.subName, isLarge && styles.subNameLarge, { color }]}>CORNER</Text>
+    <View style={isStacked ? styles.column : styles.row}>
+      <Text style={[styles.mark, isStacked && styles.markMedium, isLarge && styles.markLarge, { color }]}>
+        GC
+      </Text>
+      <View style={isStacked && styles.centerText}>
+        <Text style={[styles.name, isStacked && styles.nameMedium, isLarge && styles.nameLarge, { color }]}>
+          GCUF CHAI
+        </Text>
+        <View style={styles.subRow}>
+          {/* thin lines on both sides of "CORNER", only on the stacked logo */}
+          {isStacked && <View style={[styles.line, { backgroundColor: color }]} />}
+          <Text style={[styles.subName, isStacked && styles.subNameMedium, isLarge && styles.subNameLarge, { color }]}>
+            CORNER
+          </Text>
+          {isStacked && <View style={[styles.line, { backgroundColor: color }]} />}
+        </View>
       </View>
     </View>
   );
@@ -30,34 +44,59 @@ const styles = StyleSheet.create({
   },
   mark: {
     fontFamily: FONTS.heading,
-    fontSize: 40,
-    lineHeight: 48,
+    fontSize: 42,
+    lineHeight: 50,
     letterSpacing: -2, // pulls G and C closer, like one monogram
     marginRight: 8,
   },
-  markLarge: {
-    fontSize: 110,
-    lineHeight: 130,
+  markMedium: {
+    fontSize: 64,
+    lineHeight: 76,
     marginRight: 0,
   },
+  markLarge: {
+    fontSize: 120,
+    lineHeight: 140,
+  },
   name: {
-    fontFamily: FONTS.bodySemi,
-    fontSize: 12,
+    fontFamily: FONTS.headingSemi,
+    fontSize: 13,
     letterSpacing: 3,
   },
+  nameMedium: {
+    fontSize: 17,
+    letterSpacing: 5,
+  },
   nameLarge: {
-    fontSize: 22,
-    letterSpacing: 6,
+    fontSize: 26,
+    letterSpacing: 7,
+  },
+  subRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   subName: {
     fontFamily: FONTS.bodyMedium,
     fontSize: 9,
     letterSpacing: 4,
-    textAlign: 'center',
+  },
+  subNameMedium: {
+    fontSize: 11,
+    letterSpacing: 6,
+    marginTop: 4,
+    marginHorizontal: 8,
   },
   subNameLarge: {
     fontSize: 15,
     letterSpacing: 8,
-    marginTop: 4,
+    marginTop: 6,
+    marginHorizontal: 10,
+  },
+  line: {
+    width: 28,
+    height: 1,
+    opacity: 0.6,
+    marginTop: 6,
   },
 });
