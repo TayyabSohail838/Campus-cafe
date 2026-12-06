@@ -2,16 +2,18 @@ import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Logo from '../components/Logo';
+import MenuCard from '../components/MenuCard';
 import { COLORS, FONTS } from '../constants/theme';
 
 const CAFE_NAME = 'GCUF Chai Corner';
 
 // The five menu items. Each one has an id, a name and a price.
+// Only some items have details, so the others show "No details yet".
 const MENU_ITEMS = [
-  { id: '1', name: 'Chai', price: 60 },
+  { id: '1', name: 'Chai', price: 60, details: 'Strong doodh patti, slow brewed' },
   { id: '2', name: 'Samosa', price: 50 },
-  { id: '3', name: 'Sandwich', price: 250 },
-  { id: '4', name: 'Chicken Biryani', price: 300 },
+  { id: '3', name: 'Sandwich', price: 250, details: 'Grilled with cheese and green chutney' },
+  { id: '4', name: 'Chicken Biryani', price: 300, details: 'Spicy Sindhi style with raita' },
   { id: '5', name: 'Zinger Burger', price: 350 },
 ];
 // To check the empty screen, use this line instead of the array above:
@@ -80,10 +82,12 @@ export default function HomeScreen() {
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
-          <View style={styles.simpleCard}>
-            <Text style={styles.simpleName}>{item.name}</Text>
-            <Text style={styles.simplePrice}>Rs. {item.price}</Text>
-          </View>
+          <MenuCard
+            name={item.name}
+            price={item.price}
+            details={item.details}
+            image={item.image}
+          />
         )}
       />
     </SafeAreaView>
@@ -213,24 +217,6 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.bodyMedium,
     fontSize: 12,
     color: COLORS.muted,
-  },
-  simpleCard: {
-    width: '48%',
-    backgroundColor: COLORS.card,
-    borderRadius: 16,
-    padding: 14,
-    marginBottom: 14,
-  },
-  simpleName: {
-    fontFamily: FONTS.bodySemi,
-    fontSize: 15,
-    color: COLORS.text,
-  },
-  simplePrice: {
-    fontFamily: FONTS.bodyBold,
-    fontSize: 14,
-    color: COLORS.brown,
-    marginTop: 6,
   },
   empty: {
     alignItems: 'center',
