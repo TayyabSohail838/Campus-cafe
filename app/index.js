@@ -1,4 +1,5 @@
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Logo from '../components/Logo';
@@ -20,6 +21,22 @@ const MENU_ITEMS = [
 // const MENU_ITEMS = [];
 
 export default function HomeScreen() {
+  // The order: how many items were tapped and their total price.
+  const [itemCount, setItemCount] = useState(0);
+  const [total, setTotal] = useState(0);
+
+  // Runs when a card is tapped: add that item to the order.
+  function handleAddItem(item) {
+    setItemCount(itemCount + 1);
+    setTotal(total + item.price);
+  }
+
+  // Runs when Clear Order is tapped: put both back to zero.
+  function handleClear() {
+    setItemCount(0);
+    setTotal(0);
+  }
+
   // Pick a greeting from the time of day.
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
@@ -87,9 +104,25 @@ export default function HomeScreen() {
             price={item.price}
             details={item.details}
             image={item.image}
+            onPress={() => handleAddItem(item)}
           />
         )}
       />
+
+      {/* The order bar below the list */}
+      <View style={styles.orderBar}>
+        <View>
+          <Text style={styles.orderItems}>Items: {itemCount}</Text>
+          <Text style={styles.orderTotal}>Total: Rs. {total}</Text>
+        </View>
+        <Pressable
+          onPress={handleClear}
+          style={({ pressed }) => [styles.clearButton, pressed && styles.clearButtonPressed]}
+        >
+          <Ionicons name="trash-outline" size={16} color={COLORS.brown} />
+          <Text style={styles.clearText}>Clear Order</Text>
+        </Pressable>
+      </View>
     </SafeAreaView>
   );
 }
@@ -227,5 +260,56 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: COLORS.muted,
     marginTop: 10,
+  },
+  orderBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: COLORS.brown,
+    borderRadius: 22,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    marginHorizontal: 16,
+    marginBottom: 8,
+    // raised "3D" look, same idea as the banner
+    borderBottomWidth: 5,
+    borderBottomColor: COLORS.brownDark,
+    shadowColor: COLORS.brown,
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 10,
+    elevation: 10,
+  },
+  orderItems: {
+    fontFamily: FONTS.bodyMedium,
+    fontSize: 13,
+    color: COLORS.cream,
+    opacity: 0.85,
+  },
+  orderTotal: {
+    fontFamily: FONTS.heading,
+    fontSize: 20,
+    color: COLORS.cream,
+    marginTop: 2,
+  },
+  clearButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.cream,
+    borderRadius: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderBottomWidth: 3,
+    borderBottomColor: COLORS.caramel,
+  },
+  clearButtonPressed: {
+    transform: [{ translateY: 2 }],
+    borderBottomWidth: 1,
+  },
+  clearText: {
+    fontFamily: FONTS.bodySemi,
+    fontSize: 13,
+    color: COLORS.brown,
+    marginLeft: 6,
   },
 });
