@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "GCUF Chai Corner",
-    "slug": "gcuf-chai-corner",
+    "name": "Cozy Kafe",
+    "slug": "cozy-kafe",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -33,10 +33,10 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "GCUF Chai Corner uses your photos so you can choose a profile picture."
+          "photosPermission": "Cozy Kafe uses your photos so you can choose a profile picture."
         }
       ]
     ],
-    "scheme": "gcufchaicorner"
+    "scheme": "cozykafe"
   }
 }

@@ -1,9 +1,9 @@
-# GCUF Chai Corner
+# Cozy Kafe
 
 **Assignment 1: Campus Cafe Menu and Data**
 CSI-513 Mobile Application Development | BS 5th Bridging | Individual work
 
-> A student project for CSI-513. Not an official GCUF app; the cafe, its contact details and its prices are made up.
+> A student project for CSI-513. Not an official GCUF app; the cafe, its contact details and its prices are made up. The Cozy Kafe logo is a ready-made design picked for this project.
 
 An Expo Router app for a university cafe. Students see the menu, tap items to add them to an order, and see the item count and total (Part A). Part B decides where the cafe should keep its data.
 
@@ -78,7 +78,7 @@ Profile -> Payment Method | Order History | Saved Items (Favourites) | Help & Su
 | Item Details | Photo header, size (the photo grows with the size), add-ons, quantity, Add To Cart, heart | `app/details.js` |
 | My Cart | Change quantities, remove items, coupon `CHAI10` (10% off), order summary | `app/cart.js` |
 | Checkout | Editable delivery address, order summary, price details, payment method, Place Order | `app/checkout.js` |
-| Order Confirmed | A paper receipt prints down from the top after paying, then cup-and-bag drawing, order details, delivery time, Track Order steps | `app/confirmed.js`, `components/ReceiptPrint.js`, `components/OrderIllustration.js` |
+| Order Confirmed | A paper receipt prints down from the top after paying, then cup-and-bag drawing, order details, delivery time, Track Order map of the steps | `app/confirmed.js`, `components/ReceiptPrint.js`, `components/OrderIllustration.js`, `components/OrderTracker.js` |
 | Explore | Search, category chips, Popular Drinks, every item with a heart and + | `app/explore.js`, `components/ItemCard.js` |
 | Favourites | Hearted items, Add / Add All To Cart | `app/favourites.js` |
 | Profile | Edit name / email / phone, addresses, account menu, Log Out | `app/profile.js` |
@@ -123,6 +123,7 @@ components/
   PrimaryButton.js        large brown button
   SocialButtons.js        Google, Facebook and Apple icons
   OrderIllustration.js    cup and bag drawing (react-native-svg)
+  OrderTracker.js         Track Order map of the order's steps (react-native-svg)
   ReceiptPrint.js         receipt that slides out of a printer slot after paying
   ScreenReveal.js         circle animation: new screens open from the tapped spot, Back shrinks them away
 context/

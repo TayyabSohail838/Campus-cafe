@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
-import SafeScreen from '../components/SafeScreen';
+import SafeScreen, { StatusBarFade, useWindowInsets } from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -13,6 +13,9 @@ import { COLORS, FONTS, SHADOWS } from '../constants/theme';
 const LANGUAGES = ['English', 'اردو'];
 
 export default function SettingsScreen() {
+  // The height of the phone's status bar / notch: the scrolling content starts below it.
+  const insets = useWindowInsets();
+
   const { clearCart } = useCart();
 
   // On/off switches.
@@ -83,11 +86,15 @@ export default function SettingsScreen() {
   }
 
   return (
-    <SafeScreen style={styles.screen} edges={['top']}>
+    // No top padding here: the header and content scroll right up to the top edge (see Home).
+    <SafeScreen style={styles.screen} edges={[]}>
       <StatusBar style="dark" />
-      <PageHeader title="Settings" subtitle="Make the app yours" />
-
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingTop: insets.top }]}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* The header is inside the list, so it scrolls up with the content */}
+        <PageHeader title="Settings" subtitle="Make the app yours" style={styles.headerInScroll} />
         <Text style={styles.sectionTitle}>Notifications</Text>
         <View style={styles.card}>
           {renderSwitchRow('notifications', 'Order updates', orderUpdates, setOrderUpdates, true)}
@@ -136,6 +143,8 @@ export default function SettingsScreen() {
       </ScrollView>
 
       <BottomTabs active="Profile" />
+      {/* Cream fade behind the status bar while content scrolls under it */}
+      <StatusBarFade />
     </SafeScreen>
   );
 }
@@ -145,9 +154,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.page,
   },
+  headerInScroll: {
+    marginHorizontal: -20, // the list already has 20 px side padding: undo it for the header
+    marginBottom: 4, // the gap the list used to have at its top
+  },
   content: {
     paddingHorizontal: 20,
-    paddingTop: 4,
     paddingBottom: 24,
   },
   sectionTitle: {

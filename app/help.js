@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import SafeScreen from '../components/SafeScreen';
+import SafeScreen, { StatusBarFade, useWindowInsets } from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import PageHeader from '../components/PageHeader';
@@ -11,7 +11,7 @@ import { COLORS, FONTS, SHADOWS } from '../constants/theme';
 const CONTACTS = [
   { name: 'Call Us', icon: 'call', url: 'tel:+923000000000' },
   { name: 'WhatsApp', icon: 'logo-whatsapp', url: 'https://wa.me/923000000000' },
-  { name: 'Email', icon: 'mail', url: 'mailto:help@gcufchaicorner.pk' },
+  { name: 'Email', icon: 'mail', url: 'mailto:help@cozykafe.pk' },
 ];
 
 // Common questions. Tap a question to show or hide its answer.
@@ -46,6 +46,9 @@ const HOURS = [
 ];
 
 export default function HelpScreen() {
+  // The height of the phone's status bar / notch: the scrolling content starts below it.
+  const insets = useWindowInsets();
+
   // Which question is open (-1 = none).
   const [openIndex, setOpenIndex] = useState(-1);
 
@@ -58,11 +61,15 @@ export default function HelpScreen() {
   }
 
   return (
-    <SafeScreen style={styles.screen} edges={['top']}>
+    // No top padding here: the header and content scroll right up to the top edge (see Home).
+    <SafeScreen style={styles.screen} edges={[]}>
       <StatusBar style="dark" />
-      <PageHeader title="Help & Support" subtitle="We are here for you" />
-
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingTop: insets.top }]}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* The header is inside the list, so it scrolls up with the content */}
+        <PageHeader title="Help & Support" subtitle="We are here for you" style={styles.headerInScroll} />
         {/* Three raised contact tiles */}
         <View style={styles.contactRow}>
           {CONTACTS.map((contact) => (
@@ -113,6 +120,8 @@ export default function HelpScreen() {
       </ScrollView>
 
       <BottomTabs active="Profile" />
+      {/* Cream fade behind the status bar while content scrolls under it */}
+      <StatusBarFade />
     </SafeScreen>
   );
 }
@@ -122,9 +131,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.page,
   },
+  headerInScroll: {
+    marginHorizontal: -20, // the list already has 20 px side padding: undo it for the header
+    marginBottom: 12, // the gap the list used to have at its top
+  },
   content: {
     paddingHorizontal: 20,
-    paddingTop: 12,
     paddingBottom: 24,
   },
   contactRow: {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import SafeScreen from '../components/SafeScreen';
+import SafeScreen, { StatusBarFade, useWindowInsets } from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -24,6 +24,9 @@ const MENU_ROWS = [
 ];
 
 export default function ProfileScreen() {
+  // The height of the phone's status bar / notch: the scrolling content starts below it.
+  const insets = useWindowInsets();
+
   const { profile, setProfile } = useCart();
 
   // Edit Profile switches the name, email and phone to text boxes.
@@ -101,20 +104,15 @@ export default function ProfileScreen() {
   }
 
   return (
-    <SafeScreen style={styles.screen} edges={['top']}>
+    // No top padding here: the page scrolls right up to the top edge (see Home).
+    <SafeScreen style={styles.screen} edges={[]}>
       <StatusBar style="dark" />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Logo in the middle, bell on the right */}
-        <View style={styles.header}>
-          <View style={styles.headerSide} />
-          <Logo />
-          <View style={[styles.headerSide, styles.headerRight]}>
-            <Ionicons name="notifications-outline" size={24} color={COLORS.text} />
-            <View style={styles.bellDot} />
-          </View>
-        </View>
-
-        {/* Picture, name, email and phone */}
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingTop: insets.top }]}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* The top row: picture, then name, email and phone, and on the right
+            the logo with the bell under it */}
         <View style={styles.profileRow}>
           {/* Tap the picture (or the camera badge) to upload a photo */}
           <Pressable onPress={handlePickPhoto} style={({ pressed }) => pressed && styles.pressed}>
@@ -131,23 +129,18 @@ export default function ProfileScreen() {
           </Pressable>
 
           <View style={styles.profileInfo}>
-            {/* The name and the Edit Profile button on one row */}
-            <View style={styles.nameRow}>
-              {isEditing ? (
-                <TextInput
-                  value={draft.name}
-                  onChangeText={(text) => setDraft({ ...draft, name: text })}
-                  placeholder="Name"
-                  style={[styles.input, styles.nameInput]}
-                />
-              ) : (
-                <Text style={styles.name} numberOfLines={1}>{profile.name}</Text>
-              )}
-              <Pressable onPress={handleEditProfile} style={styles.editPill}>
-                <Ionicons name={isEditing ? 'checkmark' : 'pencil'} size={11} color={COLORS.muted} />
-                <Text style={styles.editText}>{isEditing ? 'Save' : 'Edit Profile'}</Text>
-              </Pressable>
-            </View>
+            {/* Name, email and phone one under the other, then the Edit Profile button.
+                Each line gets the whole width next to the picture. */}
+            {isEditing ? (
+              <TextInput
+                value={draft.name}
+                onChangeText={(text) => setDraft({ ...draft, name: text })}
+                placeholder="Name"
+                style={[styles.input, styles.nameInput]}
+              />
+            ) : (
+              <Text style={styles.name} numberOfLines={1}>{profile.name}</Text>
+            )}
 
             {isEditing ? (
               <>
@@ -173,6 +166,19 @@ export default function ProfileScreen() {
                 <Text style={styles.contact}>{profile.phone}</Text>
               </>
             )}
+
+            <Pressable onPress={handleEditProfile} style={styles.editPill}>
+              <Ionicons name={isEditing ? 'checkmark' : 'pencil'} size={13} color={COLORS.muted} />
+              <Text style={styles.editText}>{isEditing ? 'Save' : 'Edit Profile'}</Text>
+            </Pressable>
+          </View>
+
+          <View style={styles.brandColumn}>
+            <Logo />
+            <View style={styles.bellBox}>
+              <Ionicons name="notifications-outline" size={22} color={COLORS.text} />
+              <View style={styles.bellDot} />
+            </View>
           </View>
 
         </View>
@@ -195,7 +201,7 @@ export default function ProfileScreen() {
               />
             </View>
             <View style={styles.brewText}>
-              <Text style={styles.brewTitle}>Have a favourite brew ?</Text>
+              <Text style={styles.brewTitle}>Have a favourite brew?</Text>
               <Text style={styles.brewSub}>Reorder your past orders in a single tap.</Text>
               <Pressable
                 onPress={handleViewOrders}
@@ -293,6 +299,8 @@ export default function ProfileScreen() {
       </ScrollView>
 
       <BottomTabs active="Profile" />
+      {/* Cream fade behind the status bar while content scrolls under it */}
+      <StatusBarFade />
     </SafeScreen>
   );
 }
@@ -306,17 +314,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingBottom: 24,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: 6,
+  brandColumn: {
+    alignSelf: 'flex-start', // stays at the top of the row
+    alignItems: 'flex-end', // logo and bell lined up on the right edge
+    marginLeft: 8,
   },
-  headerSide: {
-    width: 40,
-  },
-  headerRight: {
-    alignItems: 'flex-end',
+  bellBox: {
+    marginTop: 12,
+    marginRight: 4,
   },
   bellDot: {
     position: 'absolute',
@@ -332,12 +337,12 @@ const styles = StyleSheet.create({
   profileRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 18,
+    marginTop: 4,
   },
   avatar: {
-    width: 112,
-    height: 112,
-    borderRadius: 56,
+    width: 96,
+    height: 96,
+    borderRadius: 48,
     backgroundColor: COLORS.brown,
     alignItems: 'center',
     justifyContent: 'center',
@@ -346,19 +351,19 @@ const styles = StyleSheet.create({
     boxShadow: SHADOWS.photo,
   },
   avatarPhoto: {
-    width: 104, // the circle (112) minus its 4 px white border on each side
-    height: 104,
-    borderRadius: 52,
+    width: 88, // the circle (96) minus its 4 px white border on each side
+    height: 88,
+    borderRadius: 44,
   },
   initials: {
     fontFamily: FONTS.heading,
-    fontSize: 40,
+    fontSize: 36,
     color: COLORS.cream,
   },
   cameraBadge: {
     position: 'absolute',
-    right: 6,
-    bottom: 6,
+    right: 2,
+    bottom: 2,
     width: 28,
     height: 28,
     borderRadius: 14,
@@ -370,42 +375,38 @@ const styles = StyleSheet.create({
   },
   profileInfo: {
     flex: 1,
-    marginLeft: 14,
-  },
-  nameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+    marginLeft: 16,
   },
   name: {
-    flex: 1, // takes the space left of the Edit Profile button
     fontFamily: FONTS.headingSemi,
     fontSize: 24,
     color: COLORS.text,
+    marginBottom: 2,
   },
   contact: {
     fontFamily: FONTS.body,
-    fontSize: 13,
+    fontSize: 12,
     color: COLORS.text,
     marginTop: 3,
   },
   editPill: {
+    alignSelf: 'flex-start', // only as wide as its words, not the whole column
     flexDirection: 'row',
     alignItems: 'center',
+    marginTop: 10,
     backgroundColor: COLORS.card,
-    borderRadius: 6,
-    paddingVertical: 4,
-    paddingHorizontal: 7,
+    borderRadius: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
     boxShadow: SHADOWS.small,
   },
   editText: {
     fontFamily: FONTS.body,
-    fontSize: 10,
+    fontSize: 12,
     color: COLORS.muted,
-    marginLeft: 3,
+    marginLeft: 5,
   },
   nameInput: {
-    flex: 1,
     fontSize: 15,
   },
   input: {

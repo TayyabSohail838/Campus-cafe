@@ -9,7 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import SafeScreen from '../components/SafeScreen';
+import SafeScreen, { StatusBarFade, useWindowInsets } from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import ItemCard from '../components/ItemCard';
@@ -31,6 +31,9 @@ const CATEGORIES = [
 const POPULAR = ALL_ITEMS.filter((item) => item.category === 'Coffee');
 
 export default function ExploreScreen() {
+  // The height of the phone's status bar / notch: the scrolling content starts below it.
+  const insets = useWindowInsets();
+
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
@@ -138,7 +141,8 @@ export default function ExploreScreen() {
   );
 
   return (
-    <SafeScreen style={styles.screen} edges={['top']}>
+    // No top padding here: the list scrolls right up to the top edge (see Home).
+    <SafeScreen style={styles.screen} edges={[]}>
       <StatusBar style="dark" />
       <FlatList
         data={shownItems}
@@ -147,12 +151,14 @@ export default function ExploreScreen() {
         columnWrapperStyle={styles.row}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={emptyMessage}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[styles.listContent, { paddingTop: insets.top }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => <ItemCard item={item} />}
       />
       <BottomTabs active="Explore" />
+      {/* Cream fade behind the status bar while content scrolls under it */}
+      <StatusBarFade />
     </SafeScreen>
   );
 }

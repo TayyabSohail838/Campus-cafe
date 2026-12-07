@@ -122,7 +122,7 @@ export default function ReceiptPrint({ order, onClose }) {
           onLayout={(event) => setPaperHeight(event.nativeEvent.layout.height)}
         >
           <View style={styles.paper}>
-            <Text style={[styles.mono, styles.brand]}>GCUF CHAI CORNER</Text>
+            <Text style={[styles.mono, styles.brand]}>COZY KAFE</Text>
             <Text style={[styles.mono, styles.tagline]}>CAFE · MAIN CAMPUS</Text>
             <Dashes />
 
@@ -164,7 +164,7 @@ export default function ReceiptPrint({ order, onClose }) {
             </View>
 
             <Text style={[styles.mono, styles.thanks]}>THANK YOU. SEE YOU AFTER CLASS.</Text>
-            <Text style={[styles.mono, styles.website]}>gcufchaicorner.pk</Text>
+            <Text style={[styles.mono, styles.website]}>cozykafe.pk</Text>
           </View>
 
           {/* Torn zigzag edge: a row of small downward triangles */}

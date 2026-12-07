@@ -6,7 +6,8 @@ import { COLORS, FONTS, SHADOWS } from '../constants/theme';
 
 // The top of the smaller pages opened from Profile: a round back button,
 // a serif title and a short line under it.
-export default function PageHeader({ title, subtitle }) {
+// style (optional): extra layout for the header, for example when it sits inside a ScrollView.
+export default function PageHeader({ title, subtitle, style }) {
   function handleBack() {
     if (router.canGoBack()) {
       goBackAnimated(); // shrinks this screen away, then goes back
@@ -17,7 +18,7 @@ export default function PageHeader({ title, subtitle }) {
   }
 
   return (
-    <View style={styles.header}>
+    <View style={[styles.header, style]}>
       <Pressable onPress={handleBack} style={styles.backButton}>
         <Ionicons name="chevron-back" size={22} color={COLORS.brown} />
       </Pressable>
@@ -51,17 +52,20 @@ const styles = StyleSheet.create({
   center: {
     flex: 1,
     alignItems: 'center',
+    paddingHorizontal: 6, // a small gap, so a long title never touches the back button
   },
   title: {
     fontFamily: FONTS.headingSemi,
     fontSize: 26,
     color: COLORS.text,
+    textAlign: 'center', // if a long title breaks onto 2 lines, both stay centred
   },
   subtitle: {
     fontFamily: FONTS.body,
     fontSize: 11,
     color: COLORS.muted,
     marginTop: 1,
+    textAlign: 'center',
   },
   spacer: {
     width: 44,

@@ -52,7 +52,7 @@ export default function SignupScreen() {
   return (
     <AuthLayout>
       <Text style={styles.title}>Create Your Account</Text>
-      <Text style={styles.subtitle}>Join GCUF Chai Corner and enjoy fresh chai and snacks.</Text>
+      <Text style={styles.subtitle}>Join Cozy Kafe and enjoy fresh chai and snacks.</Text>
 
       <AuthInput
         label="Full Name"

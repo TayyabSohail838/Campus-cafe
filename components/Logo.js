@@ -1,108 +1,46 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { COLORS, FONTS } from '../constants/theme';
+import { Image, StyleSheet } from 'react-native';
+import { COLORS } from '../constants/theme';
 
-// The cafe logo: big serif "GC" letters with the cafe name.
-// size "small"  - header of the menu (side by side)
-// size "medium" - Login and Sign Up screens (stacked)
-// size "large"  - splash screen (stacked)
+// The cafe logo: "COZY KAFE" in round retro letters, with a coffee bean as the O.
+// The picture has only the letters (the rest is see-through), so tintColor can
+// paint them any colour: brown on the cream screens, cream on the brown screens.
+// size "small"  - Menu and Profile headers
+// size "medium" - Login and Sign Up screens
+// size "large"  - splash screen
+const LOGO = require('../assets/images/cozy-kafe-logo.png');
+
 export default function Logo({ size = 'small', color = COLORS.brown }) {
-  const isStacked = size !== 'small';
-  const isLarge = size === 'large';
+  let sizeStyle = styles.small;
+  if (size === 'medium') {
+    sizeStyle = styles.medium;
+  }
+  if (size === 'large') {
+    sizeStyle = styles.large;
+  }
 
   return (
-    <View style={isStacked ? styles.column : styles.row}>
-      <Text style={[styles.mark, isStacked && styles.markMedium, isLarge && styles.markLarge, { color }]}>
-        GC
-      </Text>
-      <View style={isStacked && styles.centerText}>
-        <Text style={[styles.name, isStacked && styles.nameMedium, isLarge && styles.nameLarge, { color }]}>
-          GCUF CHAI
-        </Text>
-        <View style={styles.subRow}>
-          {/* thin lines on both sides of "CORNER", only on the stacked logo */}
-          {isStacked && <View style={[styles.line, { backgroundColor: color }]} />}
-          <Text style={[styles.subName, isStacked && styles.subNameMedium, isLarge && styles.subNameLarge, { color }]}>
-            CORNER
-          </Text>
-          {isStacked && <View style={[styles.line, { backgroundColor: color }]} />}
-        </View>
-      </View>
-    </View>
+    <Image
+      source={LOGO}
+      resizeMode="contain"
+      style={[sizeStyle, { tintColor: color }]}
+      accessibilityLabel="Cozy Kafe"
+    />
   );
 }
 
+// Width and height of each size. The picture is 499 x 362 pixels, so every
+// width is height x 499 / 362, which keeps the letters from stretching.
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  small: {
+    width: 69,
+    height: 50,
   },
-  column: {
-    alignItems: 'center',
+  medium: {
+    width: 152,
+    height: 110,
   },
-  centerText: {
-    alignItems: 'center',
-  },
-  mark: {
-    fontFamily: FONTS.heading,
-    fontSize: 42,
-    // Playfair needs about 1.35 x its size in height. A smaller lineHeight makes
-    // iPhone push the letters down and cut them off, so give it the full height
-    // and pull the next line back up with a negative margin instead.
-    lineHeight: 57,
-    marginVertical: -3,
-    letterSpacing: -2, // pulls G and C closer, like one monogram
-    marginRight: 8,
-  },
-  markMedium: {
-    fontSize: 64,
-    lineHeight: 87,
-    marginVertical: -5,
-    marginRight: 0,
-  },
-  markLarge: {
-    fontSize: 120,
-    lineHeight: 162,
-    marginVertical: -11,
-  },
-  name: {
-    fontFamily: FONTS.headingSemi,
-    fontSize: 13,
-    letterSpacing: 3,
-  },
-  nameMedium: {
-    fontSize: 17,
-    letterSpacing: 5,
-  },
-  nameLarge: {
-    fontSize: 26,
-    letterSpacing: 7,
-  },
-  subRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  subName: {
-    fontFamily: FONTS.bodyMedium,
-    fontSize: 9,
-    letterSpacing: 4,
-  },
-  subNameMedium: {
-    fontSize: 11,
-    letterSpacing: 6,
-    marginTop: 4,
-    marginHorizontal: 8,
-  },
-  subNameLarge: {
-    fontSize: 15,
-    letterSpacing: 8,
-    marginTop: 6,
-    marginHorizontal: 10,
-  },
-  line: {
-    width: 28,
-    height: 1,
-    opacity: 0.6,
-    marginTop: 6,
+  large: {
+    width: 262,
+    height: 190,
   },
 });

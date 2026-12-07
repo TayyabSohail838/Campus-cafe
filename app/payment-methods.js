@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import SafeScreen from '../components/SafeScreen';
+import SafeScreen, { StatusBarFade, useWindowInsets } from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -16,6 +16,9 @@ const OTHER_METHODS = [
 ];
 
 export default function PaymentMethodsScreen() {
+  // The height of the phone's status bar / notch: the scrolling content starts below it.
+  const insets = useWindowInsets();
+
   const { cards, setCards } = useCart();
   const [selected, setSelected] = useState(cards.length > 0 ? cards[0].id : 'cash'); // the default method
 
@@ -66,11 +69,15 @@ export default function PaymentMethodsScreen() {
   }
 
   return (
-    <SafeScreen style={styles.screen} edges={['top']}>
+    // No top padding here: the header and content scroll right up to the top edge (see Home).
+    <SafeScreen style={styles.screen} edges={[]}>
       <StatusBar style="dark" />
-      <PageHeader title="Payment Method" subtitle="Choose how you like to pay" />
-
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingTop: insets.top }]}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* The header is inside the list, so it scrolls up with the content */}
+        <PageHeader title="Payment Method" subtitle="Choose how you like to pay" style={styles.headerInScroll} />
         <Text style={styles.sectionTitle}>Saved Cards</Text>
 
         {cards.map((card) => {
@@ -89,7 +96,7 @@ export default function PaymentMethodsScreen() {
                 style={styles.bankCard}
               >
                 <View style={styles.bankTop}>
-                  <Text style={styles.bankName}>GCUF CHAI</Text>
+                  <Text style={styles.bankName}>COZY KAFE</Text>
                   {isSelected ? (
                     <View style={styles.defaultTag}>
                       <Ionicons name="checkmark-circle" size={12} color={COLORS.brown} />
@@ -191,6 +198,8 @@ export default function PaymentMethodsScreen() {
       </ScrollView>
 
       <BottomTabs active="Profile" />
+      {/* Cream fade behind the status bar while content scrolls under it */}
+      <StatusBarFade />
     </SafeScreen>
   );
 }
@@ -200,9 +209,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.page,
   },
+  headerInScroll: {
+    marginHorizontal: -20, // the list already has 20 px side padding: undo it for the header
+    marginBottom: 8, // the gap the list used to have at its top
+  },
   content: {
     paddingHorizontal: 20,
-    paddingTop: 8,
     paddingBottom: 24,
   },
   sectionTitle: {

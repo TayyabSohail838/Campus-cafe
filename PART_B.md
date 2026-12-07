@@ -1,6 +1,6 @@
 # Part B: Where Should the Cafe Keep Its Data?
 
-**GCUF Chai Corner**: CSI-513 Mobile Application Development, Assignment 1
+**Cozy Kafe**: CSI-513 Mobile Application Development, Assignment 1
 
 The app already saves the **cart** and **favourites** on the phone with AsyncStorage (in `context/CartContext.js`), so they are still there after the app is closed. Everything else (menu, orders, login) is still kept in memory or in the code. This part decides where each kind of data should really be stored.
 

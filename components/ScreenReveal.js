@@ -79,7 +79,10 @@ export default function ScreenReveal({ children }) {
     if (layout.width !== width || layout.height !== height) {
       setMeasured({ width: layout.width, height: layout.height });
     }
-    if (Platform.OS === 'web' || !screenRef.current) return;
+    // Only iPhone needs this fix. Some Android phones report the page's position
+    // wrongly (off by the status bar), and moving the page by that wrong amount
+    // pushed the whole screen down and cut off its sides.
+    if (Platform.OS !== 'ios' || !screenRef.current) return;
     // Where is this page on the phone screen? (0, 0) means it already starts at the top.
     screenRef.current.measureInWindow((x, y) => {
       if (Math.abs(x) < 1 && Math.abs(y) < 1) return; // already in the right place

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import SafeScreen, { useWindowInsets } from '../components/SafeScreen';
+import SafeScreen, { StatusBarFade, useWindowInsets } from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -76,25 +76,30 @@ export default function CheckoutScreen() {
   }
 
   return (
-    <SafeScreen style={styles.screen} edges={['top']}>
+    // No top padding here: the page scrolls right up to the top edge (see Home).
+    <SafeScreen style={styles.screen} edges={[]}>
       <StatusBar style="dark" />
 
-      {/* Header: back, title and the Secure Payment badge */}
-      <View style={styles.header}>
-        <Pressable onPress={handleBack} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={20} color={COLORS.text} />
-        </Pressable>
-        <View style={styles.headerCenter}>
-          <Text style={styles.title}>Checkout</Text>
-          <Text style={styles.subtitle}>Almost there! Review and place your order.</Text>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingTop: insets.top }]}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header: back, title and the Secure Payment badge. It is inside the list,
+            so it scrolls up with the content. */}
+        <View style={[styles.header, styles.headerInScroll]}>
+          <Pressable onPress={handleBack} style={styles.backButton}>
+            <Ionicons name="chevron-back" size={20} color={COLORS.text} />
+          </Pressable>
+          <View style={styles.headerCenter}>
+            <Text style={styles.title}>Checkout</Text>
+            <Text style={styles.subtitle}>Almost there! Review and place your order.</Text>
+          </View>
+          <View style={styles.secureBadge}>
+            <Ionicons name="shield-checkmark-outline" size={13} color={COLORS.text} />
+            <Text style={styles.secureText}>Secure{'\n'}Payment</Text>
+          </View>
         </View>
-        <View style={styles.secureBadge}>
-          <Ionicons name="shield-checkmark-outline" size={13} color={COLORS.text} />
-          <Text style={styles.secureText}>Secure{'\n'}Payment</Text>
-        </View>
-      </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Delivery address */}
         <View style={styles.card}>
           <View style={styles.cardHeader}>
@@ -167,7 +172,7 @@ export default function CheckoutScreen() {
                   )}
                 </View>
                 <View style={styles.itemInfo}>
-                  <Text style={styles.itemName} numberOfLines={1}>{line.name}</Text>
+                  <Text style={styles.itemName} numberOfLines={2}>{line.name}</Text>
                   {options ? <Text style={styles.itemOptions} numberOfLines={1}>{options}</Text> : null}
                   <Text style={styles.itemOptions}>Qty: {line.quantity}</Text>
                 </View>
@@ -242,6 +247,9 @@ export default function CheckoutScreen() {
         </View>
       </ScrollView>
 
+      {/* Cream fade behind the status bar while content scrolls under it */}
+      <StatusBarFade />
+
       {/* Floating Place Order button */}
       <Pressable
         onPress={handlePlaceOrder}
@@ -291,6 +299,7 @@ const styles = StyleSheet.create({
   headerCenter: {
     flex: 1,
     alignItems: 'center',
+    paddingHorizontal: 8, // a gap, so the title never touches the back button or the badge
   },
   title: {
     fontFamily: FONTS.headingSemi,
@@ -302,6 +311,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: COLORS.text,
     marginTop: 2,
+    textAlign: 'center', // stays centred if it breaks onto 2 lines
   },
   secureBadge: {
     flexDirection: 'row',
@@ -321,9 +331,12 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     marginLeft: 4,
   },
+  headerInScroll: {
+    marginHorizontal: -18, // the list already has 18 px side padding: undo it for the header
+    marginBottom: 10, // the gap the list used to have at its top
+  },
   content: {
     paddingHorizontal: 18,
-    paddingTop: 10,
     paddingBottom: 110, // room for the floating Place Order button
   },
   card: {
@@ -437,6 +450,7 @@ const styles = StyleSheet.create({
   itemInfo: {
     flex: 1,
     marginLeft: 14,
+    marginRight: 10, // a gap, so a long name never touches the price
   },
   itemName: {
     fontFamily: FONTS.headingSemi,

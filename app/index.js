@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import SafeScreen from '../components/SafeScreen';
+import SafeScreen, { StatusBarFade, useWindowInsets } from '../components/SafeScreen';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -18,7 +18,7 @@ import BottomTabs from '../components/BottomTabs';
 import { useCart } from '../context/CartContext';
 import { COLORS, FONTS, SHADOWS } from '../constants/theme';
 
-const CAFE_NAME = 'GCUF Chai Corner';
+const CAFE_NAME = 'Cozy Kafe';
 
 // Banner colours, picked to match the edges of the banner photos.
 const BANNER_BROWN = '#451C18';
@@ -52,7 +52,7 @@ const BANNERS = [
   { id: 'b1', label: 'FEATURED', title: 'Caramel Latte', subtitle: 'Slow brewed. Rich flavour.', description: 'Smooth espresso with steamed milk and caramel syrup. Perfectly balanced and rich.', price: 280, imageKey: 'caramel-latte', image: require('../assets/images/caramel.jpg') },
   { id: 'b2', label: 'MORNING FAVOURITE', title: 'Vanilla Latte', subtitle: 'Smooth vanilla with espresso.', description: 'Espresso with steamed milk and sweet vanilla. Light, creamy and calm.', price: 260, imageKey: 'vanilla-latte', image: require('../assets/images/vanilla-banner.jpg') }, // a copy with extra background on the left, so the cup sits in the middle of the visible photo
   { id: 'b3', label: 'STUDENT PICK', title: 'Chocolate Mocha', subtitle: 'Iced mocha with chocolate swirls.', description: 'Espresso, dark chocolate and cold milk, poured over ice.', price: 300, imageKey: 'mocha', image: require('../assets/images/chocolate-mocha.jpg') },
-  { id: 'b5', label: 'CLASSIC', title: 'Cappuccino', subtitle: 'Bold espresso, thick foam.', description: 'Espresso with steamed milk and a thick layer of foam, dusted with cocoa.', price: 250, imageKey: 'cappuccino', image: require('../assets/images/cappuccino.jpg') },
+  { id: 'b5', label: 'CLASSIC', title: 'Cappuccino', subtitle: 'Bold espresso, thick foam.', description: 'Espresso with steamed milk and a thick layer of foam, dusted with cocoa.', price: 250, imageKey: 'cappuccino', image: require('../assets/images/cappuccino.jpg'), photoLower: true }, // photoLower: the cup sits high in this photo, so show it lower
   { id: 'b4', label: 'NEW', title: 'Hazelnut Cold Brew', subtitle: 'Nutty, smooth and chilled.', description: 'Coffee steeped cold for 12 hours with a hint of hazelnut, served over ice.', price: 320, imageKey: 'cold-brew', image: require('../assets/images/hazelnut-cold-brew.jpg') },
 ];
 
@@ -63,13 +63,16 @@ export default function HomeScreen() {
   // The shared cart (also used by the Item Details and My Cart screens).
   const { cartCount, cartTotal, addToCart, clearCart } = useCart();
 
+  // The height of the phone's status bar / notch, for the top of the list.
+  const insets = useWindowInsets();
+
   // The order: how many items were tapped and their total price.
   const [itemCount, setItemCount] = useState(0);
   const [total, setTotal] = useState(0);
   // Which category chip is selected, and which banner slide is showing.
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [activeSlide, setActiveSlide] = useState(0);
-  // How wide the banner area is; measured once it appears on screen.
+  // How wide the banner area is (the full screen width); measured once it appears on screen.
   const [bannerWidth, setBannerWidth] = useState(0);
 
   // Only show the items of the selected category ("All" shows everything).
@@ -137,10 +140,16 @@ export default function HomeScreen() {
     setBannerWidth(event.nativeEvent.layout.width);
   }
 
-  // Runs when the banner stops after a swipe: work out which slide is showing.
+  // Runs while the banner is being swiped: work out which slide is showing,
+  // so the dots follow the finger. (onScroll works on phones and in the browser;
+  // onMomentumScrollEnd never fires in the browser.)
   function handleBannerScroll(event) {
+    if (bannerWidth === 0) return; // not measured yet
     const scrollX = event.nativeEvent.contentOffset.x;
-    setActiveSlide(Math.round(scrollX / bannerWidth));
+    const slide = Math.round(scrollX / bannerWidth);
+    if (slide !== activeSlide) {
+      setActiveSlide(slide); // only update when the slide really changes
+    }
   }
 
   // Buy 1 Get 1 Free: two iced coffees for the price of one.
@@ -155,6 +164,11 @@ export default function HomeScreen() {
     });
   }
 
+  // On a narrow phone the banner text gets more room and a smaller title,
+  // so "Order Now · Rs. 280" still fits on one line. The order bar at the bottom
+  // also leaves out its small icons. (380 wide screen = 340 wide banner.)
+  const isNarrow = bannerWidth > 0 && bannerWidth < 380;
+
   // Pick a greeting from the time of day.
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
@@ -162,20 +176,30 @@ export default function HomeScreen() {
   // Everything above the list: logo, greeting, banner, chips and the item count.
   const listHeader = (
     <View>
+      {/* Top row: logo, the greeting in the middle, profile circle on the right.
+          The greeting sits here instead of on its own row, so there is no empty
+          space at the top. (SafeScreen keeps this row below the iPhone notch /
+          Dynamic Island.) */}
       <View style={styles.topBar}>
         <Logo />
+        <View style={styles.greetingBox}>
+          {/* "Good Morning" small, with a little sun after it */}
+          <View style={styles.greetingRow}>
+            <Text style={styles.greetingSmall} numberOfLines={1}>
+              {greeting}
+            </Text>
+            <Ionicons name="sunny-outline" size={15} color={COLORS.caramel} style={styles.sun} />
+          </View>
+          {/* the name big under it; a long name ends with "..." instead of pushing the circle off */}
+          <Text style={styles.greeting} numberOfLines={1}>
+            {name ? name : 'Student'}
+          </Text>
+        </View>
         <View style={styles.avatar}>
           <Ionicons name="person" size={22} color={COLORS.cream} />
         </View>
       </View>
 
-      {/* "Good Morning, Student" on one line, with a small sun after it */}
-      <View style={styles.greetingRow}>
-        <Text style={styles.greeting}>
-          {greeting}, {name ? name : 'Student'}
-        </Text>
-        <Ionicons name="sunny-outline" size={22} color={COLORS.caramel} style={styles.sun} />
-      </View>
       <Text style={styles.subtitle}>What would you like to eat today at {CAFE_NAME}?</Text>
 
       {/* Swipeable banner: pagingEnabled makes it stop on one slide at a time */}
@@ -184,48 +208,62 @@ export default function HomeScreen() {
           horizontal
           pagingEnabled
           showsHorizontalScrollIndicator={false}
-          onMomentumScrollEnd={handleBannerScroll}
+          onScroll={handleBannerScroll}
+          scrollEventThrottle={16} // report the scroll position about 60 times a second
           onLayout={handleBannerLayout}
           style={styles.bannerScroll}
           contentContainerStyle={styles.bannerScrollContent}
         >
           {BANNERS.map((banner) => (
-            // The outer View draws the shadow, the inner View clips the photo to the round corners.
-            <View key={banner.id} style={[styles.bannerShadow, { width: bannerWidth }]}>
-              <View style={styles.banner}>
-                <LinearGradient
-                  colors={['#64312A', BANNER_BROWN]}
-                  locations={[0, 0.42]} // reach the photo's brown where the photo starts
-                  start={{ x: 0, y: 0.5 }}
-                  end={{ x: 1, y: 0.5 }}
-                  style={StyleSheet.absoluteFill}
-                />
-                <Image source={banner.image} style={styles.bannerImage} />
-                {/* Fades the left edge of the photo into the brown, so it blends in */}
-                <LinearGradient
-                  colors={[BANNER_BROWN, 'rgba(69, 28, 24, 0)']}
-                  start={{ x: 0, y: 0.5 }}
-                  end={{ x: 1, y: 0.5 }}
-                  style={styles.bannerFade}
-                />
-                <View style={styles.bannerText}>
-                  <Text style={styles.bannerLabel}>{banner.label}</Text>
-                  <Text style={styles.bannerTitle}>{banner.title}</Text>
-                  <Text style={styles.bannerSub}>{banner.subtitle}</Text>
-                  <Pressable
-                    onPress={() => handleOpenBanner(banner)}
-                    style={({ pressed }) => [styles.orderNow, pressed && styles.buttonPressed]}
-                  >
-                    <Text style={styles.orderNowText}>Order Now · Rs. {banner.price}</Text>
-                    <Ionicons name="arrow-forward" size={15} color={COLORS.brown} />
-                  </Pressable>
+            // A slide is the full screen width, with 20 px space at each side. Its shadow
+            // can spread into that space, so it is not cut off along a straight line.
+            <View key={banner.id} style={[styles.slide, { width: bannerWidth }]}>
+              {/* The outer View draws the shadow, the inner View clips the photo to the round corners. */}
+              <View style={styles.bannerShadow}>
+                <View style={styles.banner}>
+                  <LinearGradient
+                    colors={['#64312A', BANNER_BROWN]}
+                    locations={[0, 0.42]} // reach the photo's brown where the photo starts
+                    start={{ x: 0, y: 0.5 }}
+                    end={{ x: 1, y: 0.5 }}
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <Image source={banner.image} style={[styles.bannerImage, banner.photoLower && styles.bannerImageLower]} />
+                  {/* Fades the left edge of the photo into the brown, so it blends in */}
+                  <LinearGradient
+                    colors={[BANNER_BROWN, 'rgba(69, 28, 24, 0)']}
+                    start={{ x: 0, y: 0.5 }}
+                    end={{ x: 1, y: 0.5 }}
+                    style={styles.bannerFade}
+                  />
+                  <View style={[styles.bannerText, isNarrow && styles.bannerTextNarrow]}>
+                    <Text style={styles.bannerLabel} numberOfLines={1}>
+                      {banner.label}
+                    </Text>
+                    <Text style={[styles.bannerTitle, isNarrow && styles.bannerTitleNarrow]} numberOfLines={2}>
+                      {banner.title}
+                    </Text>
+                    <Text style={styles.bannerSub} numberOfLines={2}>
+                      {banner.subtitle}
+                    </Text>
+                    <Pressable
+                      onPress={() => handleOpenBanner(banner)}
+                      style={({ pressed }) => [styles.orderNow, pressed && styles.buttonPressed]}
+                    >
+                      {/* numberOfLines 1: the button text never breaks onto two lines */}
+                      <Text style={styles.orderNowText} numberOfLines={1}>
+                        Order Now · Rs. {banner.price}
+                      </Text>
+                      <Ionicons name="arrow-forward" size={15} color={COLORS.brown} />
+                    </Pressable>
+                  </View>
                 </View>
               </View>
             </View>
           ))}
         </ScrollView>
 
-        {/* One dot per slide; the active one is long and caramel coloured */}
+        {/* One dot per slide, just under the banner; the active one is long and caramel coloured */}
         <View style={styles.dots}>
           {BANNERS.map((banner, index) => (
             <View key={banner.id} style={[styles.dot, index === activeSlide && styles.dotActive]} />
@@ -233,7 +271,13 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+      {/* Full screen width too, so the chips slide out at the screen edge (not 20 px before it) */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.fullWidth}
+        contentContainerStyle={styles.chips}
+      >
         {CATEGORIES.map((category) => {
           const isSelected = category.name === selectedCategory;
           return (
@@ -307,49 +351,65 @@ export default function HomeScreen() {
   );
 
   return (
-    <SafeScreen style={styles.screen} edges={['top']}>
-      <FlatList
-        data={shownItems}
-        keyExtractor={(item) => item.id}
-        numColumns={2}
-        columnWrapperStyle={styles.row}
-        ListHeaderComponent={listHeader}
-        ListEmptyComponent={emptyMessage}
-        ListFooterComponent={listFooter}
-        contentContainerStyle={styles.listContent}
-        showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => (
-          <MenuCard
-            name={item.name}
-            price={item.price}
-            details={item.details}
-            image={item.image}
-            onPress={() => handleAddItem(item)}
-            onOpen={() => handleOpenItem(item)}
-          />
-        )}
-      />
+    // No top padding on the screen itself: the list scrolls right up to the top edge,
+    // under the status bar, instead of being cut off along a line below it.
+    <SafeScreen style={styles.screen} edges={[]}>
+      {/* The list and the order bar share this area, so the bar can float over the list */}
+      <View style={styles.menuArea}>
+        <FlatList
+          data={shownItems}
+          keyExtractor={(item) => item.id}
+          numColumns={2}
+          columnWrapperStyle={styles.row}
+          ListHeaderComponent={listHeader}
+          ListEmptyComponent={emptyMessage}
+          ListFooterComponent={listFooter}
+          // The status bar space is added inside the list instead, so at the start
+          // the logo still sits below the clock and battery.
+          contentContainerStyle={[styles.listContent, { paddingTop: insets.top }]}
+          showsVerticalScrollIndicator={false}
+          renderItem={({ item }) => (
+            <MenuCard
+              name={item.name}
+              price={item.price}
+              details={item.details}
+              image={item.image}
+              onPress={() => handleAddItem(item)}
+              onOpen={() => handleOpenItem(item)}
+            />
+          )}
+        />
 
-      {/* The order bar below the list */}
-      <View style={styles.orderBar}>
-        <View>
-          <Text style={styles.orderItems}>Items: {itemCount}</Text>
-          <Text style={styles.orderTotal}>Total: Rs. {total}</Text>
+        {/* The order bar floats over the bottom of the list (no cream strip behind it):
+            item count and total on the left, Clear Order on the right. */}
+        <View style={styles.orderBar}>
+          <View style={styles.orderInfo}>
+            <Text style={styles.orderItems}>Items: {itemCount}</Text>
+            <Text style={styles.orderTotal} numberOfLines={1}>
+              Total: Rs. {total}
+            </Text>
+          </View>
+          <Pressable
+            onPress={handleClear}
+            style={({ pressed }) => [styles.clearButton, pressed && styles.clearButtonPressed]}
+          >
+            <Ionicons name="trash-outline" size={14} color={COLORS.brown} />
+            <Text style={styles.clearText}>Clear Order</Text>
+          </Pressable>
         </View>
-        <Pressable
-          onPress={handleClear}
-          style={({ pressed }) => [styles.clearButton, pressed && styles.clearButtonPressed]}
-        >
-          <Ionicons name="trash-outline" size={16} color={COLORS.brown} />
-          <Text style={styles.clearText}>Clear Order</Text>
-        </Pressable>
       </View>
 
       <BottomTabs active="Home" />
+
+      {/* A cream fade behind the status bar, so the clock and battery stay readable
+          while the menu scrolls under them (components/SafeScreen.js) */}
+      <StatusBarFade />
     </SafeScreen>
   );
 }
 
+// Smallest heights. With bigger text (a narrow phone or a large font setting)
+// the cards grow taller instead of letting the text spill out.
 const BANNER_HEIGHT = 160; // the sliding banners at the top
 const SPECIAL_HEIGHT = 180; // the "Today's Special" card
 
@@ -358,9 +418,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.page, // deeper cream, so the raised cards stand out
   },
+  menuArea: {
+    flex: 1, // all the space above the tab bar
+  },
   listContent: {
     paddingHorizontal: 20,
-    paddingBottom: 16,
+    paddingBottom: 80, // room under the last card, so the floating order bar never covers it
   },
   row: {
     justifyContent: 'space-between',
@@ -382,40 +445,59 @@ const styles = StyleSheet.create({
     borderColor: COLORS.cream,
     boxShadow: SHADOWS.photo,
   },
-  greeting: {
-    flexShrink: 1, // a long name wraps instead of pushing the sun off the screen
-    fontFamily: FONTS.heading,
-    fontSize: 26,
-    color: COLORS.text,
+  greetingBox: {
+    flex: 1, // takes the space between the logo and the circle
+    marginHorizontal: 12,
   },
   greetingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 6,
+  },
+  greetingSmall: {
+    flexShrink: 1,
+    fontFamily: FONTS.bodyMedium,
+    fontSize: 12,
+    color: COLORS.muted,
   },
   sun: {
-    marginLeft: 8,
+    marginLeft: 5,
+  },
+  greeting: {
+    fontFamily: FONTS.heading,
+    fontSize: 24,
+    color: COLORS.text,
   },
   subtitle: {
     fontFamily: FONTS.body,
     fontSize: 12,
     color: COLORS.muted,
-    marginTop: 2,
+    marginTop: 8,
+  },
+  fullWidth: {
+    marginHorizontal: -20, // undo the list's 20 px side padding: reach both screen edges
   },
   bannerScroll: {
+    marginHorizontal: -20, // full screen width, like the chips
     marginTop: 12,
     marginBottom: -12, // pull the chips back up over the shadow space
   },
   bannerScrollContent: {
     paddingBottom: 30, // room for the shadow under the banner
+    alignItems: 'stretch', // every slide gets the height of the tallest one
+  },
+  slide: {
+    flexGrow: 1, // in the browser each slide sits in an extra box: fill it to the full height
+    paddingHorizontal: 20, // the banner lines up with the rest of the page
   },
   bannerShadow: {
+    flexGrow: 1, // in the browser each slide sits in an extra box: fill it to the full height
     borderRadius: 26,
     // a soft, deep shadow makes the card float above the page
     boxShadow: '0px 5px 3px rgba(40, 20, 15, 0.35), 0px 10px 12px rgba(40, 20, 15, 0.22)', // dark bottom edge + soft shadow (fits in the 30 px below)
   },
   banner: {
-    height: BANNER_HEIGHT,
+    flexGrow: 1, // fills its slide, and every slide is as tall as the tallest one
+    minHeight: BANNER_HEIGHT,
     borderRadius: 26,
     overflow: 'hidden', // clip the photo to the rounded corners
     justifyContent: 'center',
@@ -427,9 +509,14 @@ const styles = StyleSheet.create({
     top: 0,
     right: 0,
     width: '58%',
-    height: BANNER_HEIGHT * 1.15, // a bit taller than the banner, so moving it up leaves no gap at the bottom
+    height: '115%', // a bit taller than the banner, so moving it up leaves no gap at the bottom
     // slide the photo a little right (away from the text) and a little up
     transform: [{ translateX: 24 }, { translateY: -12 }],
+  },
+  bannerImageLower: {
+    // not moved up: the photo starts right at the banner's top edge, so the whole
+    // cup shows. (Any lower would leave an empty strip above the photo.)
+    transform: [{ translateX: 24 }, { translateY: 0 }],
   },
   bannerFade: {
     position: 'absolute',
@@ -442,6 +529,10 @@ const styles = StyleSheet.create({
   bannerText: {
     width: '62%',
     paddingHorizontal: 20, // space between the text and the banner's left edge
+    paddingVertical: 16, // space above and below, when the text makes the card grow
+  },
+  bannerTextNarrow: {
+    width: '78%', // narrow phone: the text may run over the faded edge of the photo
   },
   bannerLabel: {
     fontFamily: FONTS.bodySemi,
@@ -455,6 +546,10 @@ const styles = StyleSheet.create({
     lineHeight: 32,
     color: COLORS.cream,
     marginTop: 6,
+  },
+  bannerTitleNarrow: {
+    fontSize: 22,
+    lineHeight: 28,
   },
   bannerSub: {
     fontFamily: FONTS.body,
@@ -475,6 +570,7 @@ const styles = StyleSheet.create({
     boxShadow: '0px 3px 2px rgba(0, 0, 0, 0.3), 0px 8px 12px rgba(0, 0, 0, 0.22)',
   },
   orderNowText: {
+    flexShrink: 1, // if there is still not enough room, end with "..." instead of a second line
     fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.brown,
@@ -484,8 +580,8 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.96 }], // shrink a little while pressed
   },
   dots: {
-    position: 'absolute', // sit on top of the banner, near its bottom
-    bottom: 26, // the banner's bottom edge is 18 px up (30 px shadow space - 12 px margin), so 8 px above it
+    position: 'absolute', // sit in the gap just under the banner, so they never cover its text
+    bottom: 4, // the banner's bottom edge is 18 px up (30 px shadow space - 12 px margin)
     left: 0,
     right: 0,
     flexDirection: 'row',
@@ -495,8 +591,8 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: COLORS.cream,
-    opacity: 0.6,
+    backgroundColor: COLORS.brown, // brown dots on the cream page
+    opacity: 0.25,
     marginHorizontal: 3,
   },
   dotActive: {
@@ -506,7 +602,8 @@ const styles = StyleSheet.create({
   },
   chips: {
     paddingTop: 12,
-    paddingBottom: 4,
+    paddingBottom: 14, // room for the chips' shadow, so it is not cut off
+    paddingHorizontal: 20, // the first chip lines up with the page; the last one can scroll in
   },
   chip: {
     flexDirection: 'row',
@@ -516,12 +613,18 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 14,
     marginRight: 10,
-    boxShadow: SHADOWS.small,
+    // A tight, light shadow: a thin dark bottom edge (the 3D look) and a small soft
+    // shadow. SHADOWS.small spread so far that the shadows of the chips joined up
+    // into a grey strip, which looked like a box behind the row.
+    boxShadow:
+      '0px 2px 0px rgba(60, 40, 30, 0.12), 0px 3px 5px rgba(60, 40, 30, 0.08), inset 0px 1px 1px rgba(255, 255, 255, 0.95)',
   },
   chipSelected: {
     backgroundColor: COLORS.brown,
     borderColor: COLORS.brown,
-    boxShadow: SHADOWS.button,
+    // A darker but still short shadow. The big button shadow (SHADOWS.button) reached
+    // further down than the chip row and was cut off along a straight line.
+    boxShadow: '0px 3px 2px rgba(40, 20, 15, 0.3), 0px 4px 7px rgba(40, 20, 15, 0.16)',
   },
   chipText: {
     fontFamily: FONTS.bodySemi,
@@ -536,7 +639,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
-    marginTop: 12,
+    marginTop: 2, // with the chips' 14 px shadow space above, a 16 px gap
     marginBottom: 12,
   },
   sectionTitle: {
@@ -566,7 +669,7 @@ const styles = StyleSheet.create({
     boxShadow: '0px 5px 3px rgba(90, 55, 30, 0.35), 0px 14px 22px rgba(90, 55, 30, 0.25)',
   },
   special: {
-    height: SPECIAL_HEIGHT,
+    minHeight: SPECIAL_HEIGHT,
     borderRadius: 26,
     overflow: 'hidden',
     justifyContent: 'center',
@@ -577,7 +680,7 @@ const styles = StyleSheet.create({
     top: 0,
     right: 0,
     width: '60%',
-    height: SPECIAL_HEIGHT, // exact height: the photo always fills the card top to bottom
+    height: '100%', // the photo always fills the card top to bottom, even when it grows
   },
   specialFade: {
     position: 'absolute',
@@ -627,42 +730,46 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: COLORS.brown,
-    borderRadius: 20,
-    paddingVertical: 12,
-    paddingHorizontal: 18,
-    marginHorizontal: 16,
-    marginBottom: 10,
+    borderRadius: 18,
+    paddingVertical: 7,
+    paddingHorizontal: 16,
+    position: 'absolute', // floats over the list instead of taking its own row
+    left: 16,
+    right: 16,
+    bottom: 8,
     boxShadow: SHADOWS.button,
+  },
+  orderInfo: {
+    flexShrink: 1, // on a very small phone the total gets smaller room, not the button
+    marginRight: 10,
   },
   orderItems: {
     fontFamily: FONTS.bodyMedium,
-    fontSize: 12,
+    fontSize: 11,
     color: COLORS.cream,
     opacity: 0.85,
   },
   orderTotal: {
     fontFamily: FONTS.heading,
-    fontSize: 19,
+    fontSize: 17,
+    lineHeight: 22,
     color: COLORS.cream,
-    marginTop: 2,
   },
   clearButton: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: COLORS.cream,
-    borderRadius: 14,
-    paddingVertical: 9,
-    paddingHorizontal: 14,
-    borderBottomWidth: 3,
-    borderBottomColor: COLORS.caramel,
+    borderRadius: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
   },
   clearButtonPressed: {
-    transform: [{ translateY: 2 }],
-    borderBottomWidth: 1,
+    transform: [{ translateY: 1 }], // moves down a little while pressed
+    opacity: 0.85,
   },
   clearText: {
     fontFamily: FONTS.bodySemi,
-    fontSize: 13,
+    fontSize: 12,
     color: COLORS.brown,
     marginLeft: 6,
   },

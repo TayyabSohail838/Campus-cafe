@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import SafeScreen from '../components/SafeScreen';
+import SafeScreen, { StatusBarFade, useWindowInsets } from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -12,6 +12,9 @@ import { COUPON_CODE, DELIVERY_FEE, getBill } from '../constants/pricing';
 import { COLORS, FONTS, SHADOWS } from '../constants/theme';
 
 export default function CartScreen() {
+  // The height of the phone's status bar / notch: the scrolling content starts below it.
+  const insets = useWindowInsets();
+
   const { cartItems, cartCount, cartTotal, hasCoupon, setHasCoupon, changeQuantity, removeFromCart } =
     useCart();
 
@@ -61,8 +64,10 @@ export default function CartScreen() {
   }
 
   // Header: back button, title and the bag with the item count.
+  // With items in the cart, the header goes inside the list (see below), so it scrolls
+  // up with the content; headerInScroll fits it to the list's padding.
   const header = (
-    <View style={styles.header}>
+    <View style={[styles.header, cartItems.length > 0 && styles.headerInScroll]}>
       <Pressable onPress={handleBack} style={styles.roundButton}>
         <Ionicons name="chevron-back" size={22} color={COLORS.brown} />
       </Pressable>
@@ -102,11 +107,16 @@ export default function CartScreen() {
   }
 
   return (
-    <SafeScreen style={styles.screen} edges={['top']}>
+    // No top padding here: the page scrolls right up to the top edge (see Home).
+    <SafeScreen style={styles.screen} edges={[]}>
       <StatusBar style="dark" />
-      {header}
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingTop: insets.top }]}
+        showsVerticalScrollIndicator={false}
+      >
+        {header}
+
         {/* The items, in one raised card */}
         <View style={styles.card}>
           {cartItems.map((line, index) => {
@@ -122,7 +132,7 @@ export default function CartScreen() {
                 </View>
 
                 <View style={styles.itemInfo}>
-                  <Text style={styles.itemName} numberOfLines={1}>{line.name}</Text>
+                  <Text style={styles.itemName} numberOfLines={2}>{line.name}</Text>
                   {line.size ? (
                     <View style={styles.optionRow}>
                       <Ionicons name="cafe-outline" size={11} color={COLORS.muted} />
@@ -228,6 +238,8 @@ export default function CartScreen() {
       </ScrollView>
 
       <BottomTabs active="My Cart" />
+      {/* Cream fade behind the status bar while content scrolls under it */}
+      <StatusBarFade />
     </SafeScreen>
   );
 }
@@ -280,9 +292,12 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: COLORS.card,
   },
+  headerInScroll: {
+    marginHorizontal: -20, // the list already has 20 px side padding: undo it for the header
+    marginBottom: 12, // the gap the list used to have at its top
+  },
   content: {
     paddingHorizontal: 20,
-    paddingTop: 12,
     paddingBottom: 18,
     // The boxes sit one under the other with the same 18 px gap (card marginBottom),
     // so a tall phone like the iPhone 15 Pro Max shows no big empty gaps between them.

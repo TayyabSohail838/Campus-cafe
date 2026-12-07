@@ -1,5 +1,5 @@
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import SafeScreen from './SafeScreen';
+import SafeScreen, { useWindowInsets } from './SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import Logo from './Logo';
@@ -9,19 +9,23 @@ import { COLORS } from '../constants/theme';
 // dark brown background, the logo at the top, and a cream card for the form.
 // "children" is whatever the screen puts inside <AuthLayout> ... </AuthLayout>.
 export default function AuthLayout({ children }) {
+  // The status bar height: the form starts below it, but can scroll up under it.
+  const insets = useWindowInsets();
+
   return (
     <View style={styles.screen}>
       <StatusBar style="light" />
       <LinearGradient colors={['#4A2521', '#2C1512', '#1B0C0A']} style={StyleSheet.absoluteFill} />
 
-      <SafeScreen style={styles.flex}>
+      {/* No top padding here: the form scrolls right up to the top edge (see Home) */}
+      <SafeScreen style={styles.flex} edges={['bottom', 'left', 'right']}>
         {/* Moves the form up when the keyboard opens on iPhone */}
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.flex}
         >
           <ScrollView
-            contentContainerStyle={styles.content}
+            contentContainerStyle={[styles.content, { paddingTop: insets.top + 24 }]}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >

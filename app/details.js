@@ -161,7 +161,7 @@ export default function DetailsScreen() {
   }
 
   // Height of the top photo area (plus the space for the phone's status bar).
-  const heroHeight = 310 + insets.top;
+  const heroHeight = 290 + insets.top;
 
   return (
     <View style={styles.screen}>
@@ -199,7 +199,7 @@ export default function DetailsScreen() {
                 style={StyleSheet.absoluteFill}
               />
               <Animated.View
-                style={[styles.plate, { top: insets.top + 70, transform: [{ scale: photoScale }] }]}
+                style={[styles.plate, { top: insets.top + 50, transform: [{ scale: photoScale }] }]}
               >
                 {photo ? (
                   <Image source={photo.source} style={styles.plateImage} />
@@ -210,20 +210,20 @@ export default function DetailsScreen() {
             </>
           )}
 
-          <View style={[styles.topButtons, { top: insets.top + 12 }]}>
+          <View style={[styles.topButtons, { top: insets.top + 2 }]}>
             <Pressable onPress={handleBack} style={styles.backButton}>
-              <Ionicons name="chevron-back" size={22} color={COLORS.brown} />
+              <Ionicons name="chevron-back" size={18} color={COLORS.brown} />
             </Pressable>
             <Pressable onPress={handleToggleFavourite} style={styles.heartButton}>
               <Ionicons
                 name={isFavourite(params.id) ? 'heart' : 'heart-outline'}
-                size={24}
+                size={19}
                 color={isFavourite(params.id) ? '#E0483E' : '#FFFFFF'}
               />
             </Pressable>
           </View>
 
-          <View style={[styles.heroText, { top: insets.top + 64 }]}>
+          <View style={[styles.heroText, { top: insets.top + 44 }]}>
             <Text style={styles.label}>•  POPULAR</Text>
             <Text style={styles.title}>{params.name}</Text>
             <Text style={styles.description}>
@@ -360,18 +360,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   backButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     backgroundColor: 'rgba(255, 253, 248, 0.9)',
     alignItems: 'center',
     justifyContent: 'center',
     boxShadow: SHADOWS.small,
   },
   heartButton: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     borderWidth: 1.5,
     borderColor: 'rgba(255, 255, 255, 0.85)', // see-through glass circle, like the reference
     backgroundColor: 'rgba(255, 255, 255, 0.12)',

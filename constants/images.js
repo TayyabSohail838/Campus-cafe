@@ -15,17 +15,17 @@ export const IMAGES = {
   cappuccino: {
     cover: require('../assets/images/cappuccino-cover-r.jpg'),
     source: require('../assets/images/cappuccino.jpg'),
-    thumb: require('../assets/images/cappuccino-small.jpg'),
+    thumb: require('../assets/images/cappuccino-small2.jpg'),
     color: '#EFE3D3',
   },
   'vanilla-latte': {
-    cover: require('../assets/images/vanilla-cover-r.jpg'),
+    cover: require('../assets/images/vanilla-cover-r2.jpg'),
     source: require('../assets/images/vanilla.jpg'),
-    thumb: require('../assets/images/vanilla-thumb.jpg'),
+    thumb: require('../assets/images/vanilla-thumb2.jpg'),
     color: '#EFE3D3',
   },
   mocha: {
-    cover: require('../assets/images/chocolate-mocha-cover-r.jpg'),
+    cover: require('../assets/images/chocolate-mocha-cover-r2.jpg'),
     source: require('../assets/images/chocolate-mocha.jpg'),
     thumb: require('../assets/images/chocolate-mocha-thumb.jpg'),
     color: '#EFE3D3',

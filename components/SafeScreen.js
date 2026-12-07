@@ -1,6 +1,8 @@
 import { createContext, useContext } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import { COLORS } from '../constants/theme';
 
 // The phone's real notch / Dynamic Island and home bar sizes, read once at the very
 // top of the app (app/_layout.js) and shared with every screen.
@@ -13,7 +15,16 @@ const WindowInsetsContext = createContext(null);
 // Wraps the whole app in app/_layout.js.
 export function WindowInsetsProvider({ children }) {
   const insets = useSafeAreaInsets(); // here, outside every page, the sizes are correct
-  return <WindowInsetsContext.Provider value={insets}>{children}</WindowInsetsContext.Provider>;
+
+  // Phones with a notch or Dynamic Island report a big top gap (about 44 to 59 px)
+  // that leaves a little empty room under the island. There we use 6 px less, so
+  // screens don't start too low. Phones with a plain status bar (40 px or less)
+  // keep the whole gap, so nothing ever goes under the clock.
+  const top = insets.top > 40 ? insets.top - 6 : insets.top;
+
+  return (
+    <WindowInsetsContext.Provider value={{ ...insets, top }}>{children}</WindowInsetsContext.Provider>
+  );
 }
 
 // Use this instead of useSafeAreaInsets() on screens: { top, bottom, left, right }.
@@ -46,3 +57,26 @@ export default function SafeScreen({ style, edges = ['top', 'bottom', 'left', 'r
 
   return <View style={[style, safePadding]}>{children}</View>;
 }
+
+// A cream fade behind the status bar (clock, battery). Screens whose content scrolls
+// right up to the top edge put this last, so the clock stays readable over the
+// content that slides under it. pointerEvents 'none': touches go straight through it.
+export function StatusBarFade() {
+  const insets = useWindowInsets();
+  return (
+    <LinearGradient
+      colors={[COLORS.page, 'rgba(241, 234, 219, 0)']} // page cream to see-through
+      style={[fadeStyles.fade, { height: insets.top + 10 }]}
+    />
+  );
+}
+
+const fadeStyles = StyleSheet.create({
+  fade: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    pointerEvents: 'none',
+  },
+});

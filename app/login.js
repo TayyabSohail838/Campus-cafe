@@ -36,7 +36,7 @@ export default function LoginScreen() {
   return (
     <AuthLayout>
       <Text style={styles.title}>Welcome Back</Text>
-      <Text style={styles.subtitle}>Your favourite chai is waiting.</Text>
+      <Text style={styles.subtitle}>Your favourite drink is a tap away.</Text>
 
       <AuthInput
         label="Email Address"

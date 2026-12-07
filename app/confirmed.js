@@ -1,20 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import SafeScreen from '../components/SafeScreen';
+import SafeScreen, { StatusBarFade, useWindowInsets } from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import OrderIllustration from '../components/OrderIllustration';
+import OrderTracker from '../components/OrderTracker';
 import ReceiptPrint from '../components/ReceiptPrint';
 import { useCart } from '../context/CartContext';
 import { IMAGES } from '../constants/images';
 import { COLORS, FONTS, SHADOWS } from '../constants/theme';
 
-// The steps shown by Track Order. The order is at step 1 (being prepared).
-const STEPS = ['Order placed', 'Preparing your order', 'On the way', 'Delivered'];
+// The step the order is at, shown by Track Order: 0 placed, 1 preparing,
+// 2 on the way, 3 delivered. It is being prepared (step 1).
 const CURRENT_STEP = 1;
 
 export default function ConfirmedScreen() {
+  // The height of the phone's status bar / notch: the scrolling content starts below it.
+  const insets = useWindowInsets();
+
   const { lastOrder } = useCart();
   const [isTracking, setIsTracking] = useState(false);
   // The receipt prints as soon as the screen opens (right after paying).
@@ -34,7 +38,7 @@ export default function ConfirmedScreen() {
     router.navigate('/');
   }
 
-  // Show or hide the order steps.
+  // Show or hide the order's steps (the map).
   function handleTrackOrder() {
     setIsTracking(!isTracking);
   }
@@ -60,9 +64,13 @@ export default function ConfirmedScreen() {
   }
 
   return (
-    <SafeScreen style={styles.screen}>
+    // No top padding here: the page scrolls right up to the top edge (see Home).
+    <SafeScreen style={styles.screen} edges={['bottom', 'left', 'right']}>
       <StatusBar style="dark" />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 10 }]}
+        showsVerticalScrollIndicator={false}
+      >
         <Pressable onPress={handleBackToHome} style={styles.backButton}>
           <Ionicons name="chevron-back" size={20} color={COLORS.text} />
         </Pressable>
@@ -141,23 +149,8 @@ export default function ConfirmedScreen() {
           </View>
         </View>
 
-        {/* Order steps, shown after Track Order is tapped */}
-        {isTracking && (
-          <View style={styles.card}>
-            {STEPS.map((step, index) => {
-              const isDone = index <= CURRENT_STEP;
-              return (
-                <View key={step} style={styles.stepRow}>
-                  <View style={[styles.stepDot, isDone && styles.stepDotDone]}>
-                    {isDone && <Ionicons name="checkmark" size={11} color={COLORS.cream} />}
-                  </View>
-                  <Text style={[styles.stepText, isDone && styles.stepTextDone]}>{step}</Text>
-                  {index === CURRENT_STEP && <Text style={styles.stepNow}>Now</Text>}
-                </View>
-              );
-            })}
-          </View>
-        )}
+        {/* The order's steps on a little map, shown after Track Order is tapped */}
+        {isTracking && <OrderTracker currentStep={CURRENT_STEP} />}
 
         <Pressable
           onPress={handleTrackOrder}
@@ -177,6 +170,8 @@ export default function ConfirmedScreen() {
         </Pressable>
       </ScrollView>
 
+      {/* Cream fade behind the status bar while content scrolls under it */}
+      <StatusBarFade />
       {showReceipt && <ReceiptPrint order={lastOrder} onClose={handleCloseReceipt} />}
     </SafeScreen>
   );
@@ -383,40 +378,6 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.body,
     fontSize: 9,
     color: COLORS.text,
-  },
-  stepRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 6,
-  },
-  stepDot: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    borderColor: COLORS.muted,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepDotDone: {
-    backgroundColor: COLORS.brown,
-    borderColor: COLORS.brown,
-  },
-  stepText: {
-    flex: 1,
-    fontFamily: FONTS.body,
-    fontSize: 13,
-    color: COLORS.muted,
-    marginLeft: 12,
-  },
-  stepTextDone: {
-    fontFamily: FONTS.bodyMedium,
-    color: COLORS.text,
-  },
-  stepNow: {
-    fontFamily: FONTS.bodySemi,
-    fontSize: 10,
-    color: COLORS.caramel,
   },
   trackButton: {
     flexDirection: 'row',

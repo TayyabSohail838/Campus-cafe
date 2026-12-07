@@ -1,10 +1,10 @@
-# GCUF Chai Corner: Design
+# Cozy Kafe: Design
 
 The look of the app, and where each part lives in the code.
 
 ## Idea
 
-A warm, cosy cafe feel: cream paper background, coffee-brown buttons, serif headings, and cards that look raised off the page (the "3D" look). The style is inspired by a cafe app concept shared in class. The name, logo, menu and code are our own.
+A warm, cosy cafe feel: cream paper background, coffee-brown buttons, serif headings, and cards that look raised off the page (the "3D" look). The style is inspired by a cafe app concept shared in class. The menu and code are our own; the Cozy Kafe logo is a ready-made design picked by the student.
 
 ## Screens and flow
 
@@ -36,7 +36,7 @@ Profile -> Payment Method | Order History | Saved Items (= Favourites) | Help & 
 | Item Details | `app/details.js` | A wide photo covering the top (or a round raised photo "plate"), name and description, cream sheet with Size boxes (S/M/L for drinks, R/L for food; the photo grows with the size), Add-ons with tick boxes, Quantity, Total Price and Add To Cart |
 | My Cart | `app/cart.js` | "My Cart" with item count, one card with every item (photo, size, add-ons, - qty +, bin, price), Apply Coupon card, Order Summary, Proceed To Checkout pill |
 | Checkout | `app/checkout.js` | "Checkout" title, Secure Payment badge, Delivery Address card (Edit / Save), Order Summary with coupon strip and price details, Payment Method radio rows, floating Place Order pill |
-| Order Confirmed | `app/confirmed.js` | Cup-and-bag drawing that springs in, Order Details card, Delivery / Estimated Arrival card, Track Order (shows the order steps), Back To Home |
+| Order Confirmed | `app/confirmed.js` | Cup-and-bag drawing that springs in, Order Details card, Delivery / Estimated Arrival card, Track Order (shows the order's steps as stops on a little map), Back To Home |
 
 ### Tabs
 
@@ -92,20 +92,20 @@ Loaded in `app/_layout.js` with `expo-font` and Google Fonts. Named in `constant
 
 | Role | Font | Where |
 |---|---|---|
-| Headings | Playfair Display Bold / SemiBold | Greeting, screen titles, card titles, item names, logo |
+| Headings | Playfair Display Bold / SemiBold | Greeting, screen titles, card titles, item names |
 | Body | Montserrat Regular / Medium / SemiBold / Bold | Labels, details, prices, buttons |
 
 Sizes used: 30–33 (greeting and big titles), 26–28 (screen titles), 17–22 (section titles), 13–16 (body and buttons), 8–12 (small labels).
 
 ## Logo
 
-`components/Logo.js`: large serif **GC** letters with **GCUF CHAI** and **CORNER** below it.
+`components/Logo.js`: **COZY KAFE** in round retro letters, with a coffee bean as the O and a swoosh under KAFE. It is one picture, `assets/images/cozy-kafe-logo.png`, that has only the letters (the background is see-through), so `tintColor` paints it brown on the cream screens and cream on the brown ones.
 
-| Size | Where | Layout |
+| Size | Where | Look |
 |---|---|---|
-| `small` | Menu and Profile headers | Side by side |
-| `medium` | Login and Sign Up | Stacked, with thin lines beside "CORNER" |
-| `large` | Splash | Stacked, biggest |
+| `small` | Menu and Profile headers | 50 px tall, brown |
+| `medium` | Login and Sign Up | 110 px tall, cream |
+| `large` | Splash | 190 px tall, cream |
 
 ## Depth (the "3D" look)
 
@@ -140,6 +140,8 @@ Other depth details:
 
 **Motion:** Item Details photos spring bigger or smaller with the size (`Animated.spring`), the Order Confirmed drawing springs in, and the splash logo fades and rises in.
 
+**Narrow phones and big text:** cards with text never have a fixed height. The menu banners and Today's Special use `minHeight`, so they grow when the text needs more room (a narrow phone, or a large font setting), and their photos use percentage heights so they still fill the card. On a banner narrower than 340 px the text column is wider and the title smaller, so the button stays on one line. Long names may use 2 lines (cart, checkout, profile), and page titles stay centred when they wrap. The banner dots sit under the banner, never on top of its button.
+
 ## Shapes and spacing
 
 | Thing | Value |
@@ -160,6 +162,7 @@ Other depth details:
 | `components/BottomTabs.js` | Home, Explore, Favourites, My Cart (with item badge), Profile. The active tab is bold with a filled icon |
 | `components/PageHeader.js` | Round back button and centred title for the Profile pages |
 | `components/OrderIllustration.js` | Takeaway cup with a teal sleeve in front of a paper bag, drawn with `react-native-svg` |
+| `components/OrderTracker.js` | Track Order map: a winding road through the 4 steps (brown where done, dashed still to go), with a pulsing ring on the current step, drawn with `react-native-svg` |
 | `components/SplashView.js` | The opening screen |
 | `components/Logo.js` | The logo in three sizes |
 | `components/AuthLayout.js` | Shared background, logo and card for Login and Sign Up |
@@ -181,9 +184,9 @@ All in `assets/images/`. They were cropped from the reference design screenshots
 | `caramel.jpg` | Featured banner, slide 1 |
 | `caramel-cover-r.jpg` | Caramel Latte: full-width header on Item Details (cream fade on the left for the text) |
 | `caramel-thumb.jpg` | Caramel Latte in the cart, checkout, orders, Explore, Profile banner |
-| `vanilla.jpg`, `vanilla-cover-r.jpg`, `vanilla-thumb.jpg` | Vanilla Latte: banner slide 2, Item Details cover, small photo |
-| `chocolate-mocha.jpg`, `chocolate-mocha-cover-r.jpg`, `chocolate-mocha-thumb.jpg` | Chocolate Mocha: banner slide 3, Item Details cover, small photo |
-| `cappuccino.jpg`, `cappuccino-cover-r.jpg`, `cappuccino-small.jpg` | Cappuccino: banner slide 4, Item Details cover, small photo |
+| `vanilla.jpg`, `vanilla-cover-r2.jpg`, `vanilla-thumb2.jpg` | Vanilla Latte: banner slide 2, Item Details cover, small photo |
+| `chocolate-mocha.jpg`, `chocolate-mocha-cover-r2.jpg`, `chocolate-mocha-thumb.jpg` | Chocolate Mocha: banner slide 3, Item Details cover, small photo |
+| `cappuccino.jpg`, `cappuccino-cover-r.jpg`, `cappuccino-small2.jpg` | Cappuccino: banner slide 4, Item Details cover, small photo |
 | `hazelnut-cold-brew.jpg`, `hazelnut-cold-brew-cover-r.jpg`, `hazelnut-cold-brew-thumb.jpg` | Hazelnut Cold Brew: banner slide 5, Item Details cover, small photo |
 | `iced-coffee-wide.jpg` | Today's Special and the Iced Coffee offer (the only photo still cropped from the design reference) |
 | `samosa.jpg`, `samosa-cover-r.jpg`, `samosa-thumb.jpg` | Samosa: menu card, Item Details cover (cream fade on the left for the text), cart thumbnail |

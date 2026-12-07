@@ -1,5 +1,5 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import SafeScreen from '../components/SafeScreen';
+import SafeScreen, { StatusBarFade, useWindowInsets } from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -27,6 +27,9 @@ function getStatus(placedAt) {
 }
 
 export default function OrdersScreen() {
+  // The height of the phone's status bar / notch: the scrolling content starts below it.
+  const insets = useWindowInsets();
+
   const { orders, addToCart } = useCart();
 
   // Put every item of an old order back in the cart, then open My Cart.
@@ -39,15 +42,25 @@ export default function OrdersScreen() {
     router.navigate('/');
   }
 
-  return (
-    <SafeScreen style={styles.screen} edges={['top']}>
-      <StatusBar style="dark" />
-      <PageHeader
-        title="Order History"
-        subtitle={orders.length + (orders.length === 1 ? ' order' : ' orders')}
-      />
+  const isEmpty = orders.length === 0;
 
-      {orders.length === 0 ? (
+  // The header. With no orders it stays at the top; with orders it goes inside the
+  // list, so it scrolls up together with the cards.
+  const header = (
+    <PageHeader
+      title="Order History"
+      subtitle={orders.length + (orders.length === 1 ? ' order' : ' orders')}
+      style={!isEmpty && styles.headerInScroll}
+    />
+  );
+
+  return (
+    // Top padding only for the empty page: the list scrolls right up to the top edge.
+    <SafeScreen style={styles.screen} edges={isEmpty ? ['top'] : []}>
+      <StatusBar style="dark" />
+      {isEmpty && header}
+
+      {isEmpty ? (
         <View style={styles.emptyBox}>
           <View style={styles.emptyCircle}>
             <Ionicons name="receipt-outline" size={44} color={COLORS.cream} />
@@ -62,7 +75,11 @@ export default function OrdersScreen() {
           </Pressable>
         </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={[styles.content, { paddingTop: insets.top }]}
+          showsVerticalScrollIndicator={false}
+        >
+          {header}
           {orders.map((order) => {
             const status = getStatus(order.placedAt);
             const itemCount = order.items.reduce((sum, line) => sum + line.quantity, 0);
@@ -126,6 +143,8 @@ export default function OrdersScreen() {
       )}
 
       <BottomTabs active="Profile" />
+      {/* Cream fade behind the status bar while the list scrolls under it */}
+      {!isEmpty && <StatusBarFade />}
     </SafeScreen>
   );
 }
@@ -135,9 +154,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.page,
   },
+  headerInScroll: {
+    marginHorizontal: -20, // the list already has 20 px side padding: undo it for the header
+    marginBottom: 12, // the gap the list used to have at its top
+  },
   content: {
     paddingHorizontal: 20,
-    paddingTop: 12,
     paddingBottom: 24,
   },
   card: {

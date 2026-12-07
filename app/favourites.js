@@ -1,5 +1,5 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import SafeScreen from '../components/SafeScreen';
+import SafeScreen, { StatusBarFade, useWindowInsets } from '../components/SafeScreen';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -10,6 +10,9 @@ import { openItemDetails } from '../constants/menu';
 import { COLORS, FONTS, SHADOWS } from '../constants/theme';
 
 export default function FavouritesScreen() {
+  // The height of the phone's status bar / notch: the scrolling content starts below it.
+  const insets = useWindowInsets();
+
   const { favourites, toggleFavourite, addToCart } = useCart();
 
   // Opens the Item Details page for the tapped card.
@@ -36,17 +39,26 @@ export default function FavouritesScreen() {
     router.navigate('/explore');
   }
 
-  return (
-    <SafeScreen style={styles.screen} edges={['top']}>
-      <StatusBar style="dark" />
-      <View style={styles.header}>
-        <Text style={styles.title}>Favourites</Text>
-        <Text style={styles.subtitle}>
-          {favourites.length} saved {favourites.length === 1 ? 'item' : 'items'}
-        </Text>
-      </View>
+  const isEmpty = favourites.length === 0;
 
-      {favourites.length === 0 ? (
+  // The title. With nothing saved it stays at the top; with saved items it goes inside
+  // the list, so it scrolls up together with the cards.
+  const header = (
+    <View style={[styles.header, !isEmpty && styles.headerInScroll]}>
+      <Text style={styles.title}>Favourites</Text>
+      <Text style={styles.subtitle}>
+        {favourites.length} saved {favourites.length === 1 ? 'item' : 'items'}
+      </Text>
+    </View>
+  );
+
+  return (
+    // Top padding only for the empty page: the list scrolls right up to the top edge.
+    <SafeScreen style={styles.screen} edges={isEmpty ? ['top'] : []}>
+      <StatusBar style="dark" />
+      {isEmpty && header}
+
+      {isEmpty ? (
         // Nothing saved yet
         <View style={styles.emptyBox}>
           <View style={styles.emptyCircle}>
@@ -63,7 +75,11 @@ export default function FavouritesScreen() {
           </Pressable>
         </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={[styles.content, { paddingTop: insets.top }]}
+          showsVerticalScrollIndicator={false}
+        >
+          {header}
           {favourites.map((item) => {
             const photo = IMAGES[item.imageKey];
             return (
@@ -118,6 +134,8 @@ export default function FavouritesScreen() {
       )}
 
       <BottomTabs active="Favourites" />
+      {/* Cream fade behind the status bar while the list scrolls under it */}
+      {!isEmpty && <StatusBarFade />}
     </SafeScreen>
   );
 }
@@ -143,9 +161,12 @@ const styles = StyleSheet.create({
     color: COLORS.muted,
     marginTop: 2,
   },
+  headerInScroll: {
+    marginHorizontal: -20, // the list already has 20 px side padding: undo it for the header
+    marginBottom: 12, // the gap the list used to have at its top
+  },
   content: {
     paddingHorizontal: 20,
-    paddingTop: 12,
     paddingBottom: 24,
   },
   card: {

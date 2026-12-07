@@ -21,6 +21,11 @@ export default function BottomTabs({ active = 'Home' }) {
   const insets = useWindowInsets();
   const { cartCount } = useCart();
 
+  // Space under the tab labels. The home bar is a thin line at the very bottom, so the
+  // labels may sit a little into its area: 14 less than its full height, but never
+  // less than 8 (phones with no home bar get 8).
+  const bottomSpace = Math.max(insets.bottom - 14, 8);
+
   const navigation = useNavigation();
 
   function handleTabPress(tab) {
@@ -39,7 +44,7 @@ export default function BottomTabs({ active = 'Home' }) {
   }
 
   return (
-    <View style={[styles.bar, { paddingBottom: insets.bottom + 8 }]}>
+    <View style={[styles.bar, { paddingBottom: bottomSpace }]}>
       {TABS.map((tab) => {
         const isActive = tab.name === active;
         return (
